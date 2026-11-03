@@ -58,7 +58,7 @@ Illustrative requests, not completed case studies:
 
 ## Optional project knowledge
 
-- **Wiki:** preserve durable project decisions and conventions. Ask to initialize one; installation never creates it. See [wiki maintenance](templates/skills/wiki/SKILL.md) and [read-only lookup](templates/skills/wiki-query/SKILL.md).
+- **Wiki:** preserve durable project decisions and conventions. Ask to initialize one; installation never creates it. See [wiki skill](templates/skills/wiki/SKILL.md) for lookup and maintenance.
 - **Specs:** agree on outcomes and acceptance before a new API, migration, or other work needing durable alignment. [Spec builder](templates/skills/spec-builder/SKILL.md) manages those plans under `specs/`, with your confirmation before creation.
 
 ## Installation reference

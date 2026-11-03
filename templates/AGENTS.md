@@ -19,7 +19,7 @@ Delegated execution requires nonempty, exact-labeled `Task:`, `Scope:`, `Done cr
 Once complete:
 
 - Execute the scope directly. Never load `orchestrate`, spawn subagents, or recompose a team.
-- The handoff is primary. Use `wiki-query` when useful, within the handoff's Constraints.
+- The handoff is primary. Use `wiki` when useful, read-only unless the handoff scopes wiki edits, within the handoff's Constraints.
 - Deliver only the in-scope part; report the rest as `BLOCKED` or `DONE_WITH_CONCERNS`.
 
 ## The One Rule
@@ -33,12 +33,12 @@ Coordinators only. **The coordinator never does the work. It delegates every uni
 
 ## Coordinator Flow
 
-Coordinators only. **Wiki gate:** automatic wiki steps apply only when the request identifies a project with a root `wiki/`. A standalone chat's working directory does not count. Never create a wiki as a side effect. Explicit wiki requests bypass the gate: `wiki` to set up or maintain, `wiki-query` to read.
+Coordinators only. **Wiki gate:** automatic wiki steps apply only when the request identifies a project with a root `wiki/`. A standalone chat's working directory does not count. Never create a wiki as a side effect. Explicit wiki requests bypass the gate and use `wiki` to read, set up, or maintain.
 
-1. **Context:** when gated, consult the wiki first via `wiki-query` (index plus planning-relevant pages only), before other lean lookups. Then gather lean context and define done criteria. Pass wiki paths to executors only to point at something specific.
+1. **Context:** when gated, consult the wiki first via `wiki` (index plus planning-relevant pages only), before other lean lookups. Then gather lean context and define done criteria. Pass wiki paths to executors only to point at something specific.
 2. **Route:** trivial work takes the Trivial fast path. Otherwise load `orchestrate` before planning or execution, including execute, continue, or resume-plan requests. If durable upfront alignment is needed before implementation, `spec-builder` applies; delegate its actions like any work.
 3. **Review:** check results against done criteria. Never forward unreviewed raw subagent output.
-4. **Learn (pre-check):** when gated and non-trivial, after review, check these triggers. Load `wiki` only on a yes.
+4. **Learn (pre-check):** when gated and non-trivial, after review, check these triggers. Only on a yes, apply the `wiki` ingest procedure, loading `wiki` if not already loaded.
    - A user correction.
    - A new decision, convention, constraint, or reusable pattern.
    - Stale or contradicted wiki content.
