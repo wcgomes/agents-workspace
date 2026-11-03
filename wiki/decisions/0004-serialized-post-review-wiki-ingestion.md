@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-08-04); amended (2026-08-13) to permit relevant, in-scope executor consultation while preserving the original write and ingestion decisions; further amended to apply the Wiki gate to automatic consultation and evaluation, preserving explicit wiki requests. Amended (2026-10-30) by [ADR 0005](0005-skill-independence-and-lean-coordination.md): the boot policy's Learn (pre-check) triggers gate evaluation, trivial work skips it, and the headcount confirmation exemption is obsolete.
+Accepted (2026-08-04); amended (2026-08-13) to permit relevant, in-scope executor consultation while preserving the original write and ingestion decisions; further amended to apply the Wiki gate to automatic consultation and evaluation, preserving explicit wiki requests. Amended (2026-10-30) by [ADR 0005](0005-skill-independence-and-lean-coordination.md): the boot policy's Learn (pre-check) triggers gate evaluation, trivial work skips it, and the headcount confirmation exemption is obsolete. Amended (2026-11-03) by [ADR 0006](0006-single-wiki-skill-and-retired-skills.md): a positive pre-check applies the `wiki` ingest procedure, loading `wiki` if not already loaded.
 
 ## Context
 

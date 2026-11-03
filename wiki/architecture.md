@@ -50,13 +50,13 @@
 ## Data flow (consumer session)
 
 1. **User** makes a request in a consumer workspace; the main agent is coordinator unless the initial task starts with `Session type: DELEGATED`.
-2. **Coordinator** applies the boot policy's [Coordinator Flow](../templates/AGENTS.md#coordinator-flow): when the Wiki gate applies, consults `wiki-query` first (index plus planning-relevant pages), gathers lean context, and defines done criteria.
+2. **Coordinator** applies the boot policy's [Coordinator Flow](../templates/AGENTS.md#coordinator-flow): when the Wiki gate applies, consults the wiki first via `wiki`, read-only (index plus planning-relevant pages), gathers lean context, and defines done criteria.
 3. **Route:** trivial work takes the boot policy's Trivial fast path (one direct handoff, no `orchestrate`, separate review, or ingest evaluation); everything else loads `orchestrate`, which assembles roles, matches session-listed specialists, and dispatches handoffs (carrying `Contract ref:` when an artifact such as a spec governs the task).
 4. **Executors** run the handed scope directly, self-verify, self-consult the wiki read-only when useful, and return bounded inline results; wiki edits require explicit scope.
 5. **Coordinator** gate-checks returns; independent fresh-context review runs only at strategic points.
-6. **Learn (pre-check):** for gated non-trivial work, five boot-policy triggers decide whether to load `wiki`; a positive ingest evaluation opens one serialized writer stream, reviewed before final synthesis.
+6. **Learn (pre-check):** for gated non-trivial work, five boot-policy triggers decide whether to apply the `wiki` ingest procedure (loading `wiki` if needed); a positive ingest evaluation opens one serialized writer stream, reviewed before final synthesis.
 
-Without subagent support, the same flow runs as labeled passes in the boot policy's No-subagent mode. Rationale: [ADR 0004](decisions/0004-serialized-post-review-wiki-ingestion.md), [ADR 0005](decisions/0005-skill-independence-and-lean-coordination.md).
+Without subagent support, the same flow runs as labeled passes in the boot policy's No-subagent mode. Rationale: [ADR 0004](decisions/0004-serialized-post-review-wiki-ingestion.md), [ADR 0005](decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0006](decisions/0006-single-wiki-skill-and-retired-skills.md).
 
 ## Component relationships
 

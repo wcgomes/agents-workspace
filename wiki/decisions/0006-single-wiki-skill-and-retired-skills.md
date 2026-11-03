@@ -1,0 +1,27 @@
+# ADR 0006: Single wiki skill and installer-retired skills
+
+## Status
+
+Accepted (2026-11-03). Amends [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) and [ADR 0005](0005-skill-independence-and-lean-coordination.md) where they describe wiki consultation and ingest loading.
+
+## Context
+
+Wiki work was split across `wiki-query` (read-only consultation) and `wiki` (setup, maintenance, ingestion). The boot policy named both, their navigation and boundary rules overlapped, and a consultation could not flow into ingestion without loading a second skill. Removing a skill from `templates/skills/` also left its installed copy behind, because the installer copies by merge and never deletes.
+
+## Decision
+
+- **One skill:** `wiki` covers consultation, ingest evaluation, setup, maintenance, and lint; `wiki-query` is retired. The boot policy names only `wiki`.
+- **Progressive disclosure:** `SKILL.md` holds write permission, boundaries, navigation, and routing; `references/ingest.md` owns the HARD-GATE ingest evaluation, `references/maintenance.md` the design principle, Index Entry Contract, setup, structure, maintenance, and lint, and `references/structure.md` the folder layout.
+- **Read-only by default:** edits are allowed only on an explicit wiki request, the coordinator's post-review Learn step, or a delegated handoff that scopes wiki edits. Consultation never authorizes edits.
+- **Learn step:** on a positive pre-check, the coordinator applies the skill's ingest procedure, loading `wiki` if not already loaded.
+- **Retiring skills:** a skill removed upstream is added to `RETIRED_SKILLS` in [`tools/install.sh`](../../tools/install.sh); every skill-installing target deletes `<dest>/<retired>` before copying. See [installation flow](../domain/installation-flow.md#retired-skills).
+
+## Rationale
+
+- One entry point removes duplicated rules and a second load; references keep activation cost near the old read-only skill.
+- An explicit retired list cleans stale installs without making the merge copy destructive for unrelated skills.
+
+## Consequences
+
+- Wiki or ADR text naming `wiki-query` as a live skill is historical.
+- Retiring or merging a skill requires a `RETIRED_SKILLS` entry, or consumers keep the stale copy.

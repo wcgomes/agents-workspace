@@ -30,8 +30,7 @@ Skills are loaded in three progressive stages:
 | Skill | Trigger | Function | Source |
 |---|---|---|---|
 | `orchestrate` | Planning or executing non-trivial delegated work | Analyze, define roles, match specialists, dispatch, strategic review, synthesize | `templates/skills/` |
-| `wiki-query` | Explicit read-only wiki requests; project consultation subject to the Wiki gate | Lightweight knowledge lookup without loading the full `wiki` skill | `templates/skills/` |
-| `wiki` | Explicit wiki setup and maintenance; post-review ingestion after a positive Learn (pre-check) | Full workspace knowledge maintenance and self-learning workflow | `templates/skills/` |
+| `wiki` | Wiki consultation (subject to the Wiki gate), explicit wiki requests, post-review ingestion after a positive Learn (pre-check) | Read-only by default; `references/` hold ingest, maintenance, and layout rules ([ADR 0006](../decisions/0006-single-wiki-skill-and-retired-skills.md)) | `templates/skills/` |
 | `skill-builder` | Creating or improving skills | Authoring following agentskills.io spec | `templates/skills/` |
 | `spec-builder` | Work needs a durable outcome contract before execution | Specs, proposals, task plans for spec-driven development | `templates/skills/` |
 

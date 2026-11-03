@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-10-30). Amends [ADR 0001](0001-adopt-spec-driven-development.md) (handoff field, readiness recognition) and [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) (ingest gating, confirmation exemption).
+Accepted (2026-10-30). Amends [ADR 0001](0001-adopt-spec-driven-development.md) (handoff field, readiness recognition) and [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) (ingest gating, confirmation exemption). Amended (2026-11-03) by [ADR 0006](0006-single-wiki-skill-and-retired-skills.md): consultation and ingestion use the single `wiki` skill.
 
 ## Context
 

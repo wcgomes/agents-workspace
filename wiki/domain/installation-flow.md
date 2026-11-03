@@ -60,7 +60,13 @@ The interactive selector can abort when it renders an undetected or deselected t
 | Repo root `AGENTS.md` | — | Distribution-only meta — not for consumers |
 | agency-agents (optional) | Tool agent/skill paths | Via their `install.sh` when a native target exists; Codex uses Agency `--tool codex` (`~/.codex/agents/`); Grok fallback converts Agency markdown into `~/.grok/agents/` |
 
-The six `install_*_ours` functions in [`tools/install.sh`](../../tools/install.sh) use `cp -rf "$skill_dir"*`: they copy `SKILL.md` and resources such as `references/`, `scripts/`, and `assets/`, not just the entry file. The glob excludes top-level dotfiles; copying merges into existing destinations without removing obsolete files.
+The six `install_*_ours` functions in [`tools/install.sh`](../../tools/install.sh) use `cp -rf "$skill_dir"*`: they copy `SKILL.md` and resources such as `references/`, `scripts/`, and `assets/`, not just the entry file. The glob excludes top-level dotfiles; copying merges into existing destinations without removing obsolete files, except retired skills.
+
+### Retired skills
+
+`RETIRED_SKILLS` in `tools/install.sh` lists skills merged or removed upstream (currently `wiki-query`, merged into `wiki`). Every skill-installing target calls `remove_retired_skills`, which deletes `<dest>/<retired>` before copying. Retiring or merging a skill needs an entry in that list, or consumers keep the stale copy.
+
+The `install_*_ours` functions return their skill count on stdout, which callers capture with `$(...)`; any logging inside them or their helpers must go to stderr, or it corrupts the count.
 
 ### Skills destinations
 
@@ -88,7 +94,7 @@ Managed block markers: `<!-- agents-workspace:start -->` … `<!-- agents-worksp
 
 ## Re-install / upgrade
 
-Run the installer again. Overwrites global skills from our template and upserts the managed boot-policy block.
+Run the installer again. Removes [retired skills](#retired-skills), overwrites global skills from our template, and upserts the managed boot-policy block.
 
 **Preserved:** consumer `wiki/`, `.agents/skills/`, project-root instruction files, content **outside** managed markers in global instruction files.
 
