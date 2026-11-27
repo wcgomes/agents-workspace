@@ -73,8 +73,9 @@ Do not treat `templates/AGENTS.md` as the live session policy while developing t
 ### Template authoring constraints
 
 - A skill never names another skill; only `templates/AGENTS.md` may. Add integration through generic handoff fields or artifact-declared checks.
-- Rules name no harness, model, or specific agent; agent names only in illustrative team tables; model/effort mapping only when the user declares one.
-- Rationale: [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md).
+- Rules name no harness, model, or specific agent; agent names only in illustrative team tables.
+- Exception: `templates/AGENTS.md` `### Subagent routing` names default model families per coordinator family; review them when provider lineups change.
+- Rationale: [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0007](../decisions/0007-default-subagent-model-routing.md).
 
 ### Wiki — gated, serialized writes
 

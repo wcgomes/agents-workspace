@@ -40,7 +40,7 @@ The [Wiki gate](../../templates/AGENTS.md#coordinator-flow) limits automatic wik
 
 ## Skill Independence
 
-Skills never reference other skills by name; only the boot policy composes them. Integration goes through generic handoff fields (`Contract ref:`) and checks the governing artifact declares itself (for specs, the `tasks.md` Readiness line). Rule text stays harness-, model-, and agent-name-agnostic; agent names appear only in illustrative team tables. See [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md).
+Skills never reference other skills by name; only the boot policy composes them. Integration goes through generic handoff fields (`Contract ref:`) and checks the governing artifact declares itself (for specs, the `tasks.md` Readiness line). Rule text stays harness-, model-, and agent-name-agnostic; agent names appear only in illustrative team tables. Only the boot policy's subagent routing names model families. See [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md) and [ADR 0007](../decisions/0007-default-subagent-model-routing.md).
 
 ## Wiki versus Skill
 

@@ -20,3 +20,4 @@
 - [ADR 0004: Serialize Post-Review Wiki Ingestion](decisions/0004-serialized-post-review-wiki-ingestion.md) — wiki, ingestion, review — Defines conditional serialized knowledge ingestion after task review.
 - [ADR 0005: Skill Independence and Lean Coordination](decisions/0005-skill-independence-and-lean-coordination.md) — skills, contract-ref, review, fast-path — Records skill decoupling, harness-agnostic rules, and lean coordination paths.
 - [ADR 0006: Single Wiki Skill and Retired Skills](decisions/0006-single-wiki-skill-and-retired-skills.md) — wiki, skills, installer, retired — Records merged wiki skill and installer retired-skill removal.
+- [ADR 0007: Default Subagent Model Routing](decisions/0007-default-subagent-model-routing.md) — routing, models, effort, boot-policy — Records default model tiers and effort rules in the boot policy.

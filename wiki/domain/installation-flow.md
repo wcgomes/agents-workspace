@@ -60,11 +60,18 @@ The interactive selector can abort when it renders an undetected or deselected t
 | Repo root `AGENTS.md` | — | Distribution-only meta — not for consumers |
 | agency-agents (optional) | Tool agent/skill paths | Via their `install.sh` when a native target exists; Codex uses Agency `--tool codex` (`~/.codex/agents/`); Grok fallback converts Agency markdown into `~/.grok/agents/` |
 
-The six `install_*_ours` functions in [`tools/install.sh`](../../tools/install.sh) use `cp -rf "$skill_dir"*`: they copy `SKILL.md` and resources such as `references/`, `scripts/`, and `assets/`, not just the entry file. The glob excludes top-level dotfiles; copying merges into existing destinations without removing obsolete files, except retired skills.
+The six `install_*_ours` functions in [`tools/install.sh`](../../tools/install.sh) use `cp -rf "$skill_dir"*`: they copy `SKILL.md` and resources such as `references/`, `scripts/`, and `assets/`, not just the entry file. The glob excludes top-level dotfiles; copying merges into existing destinations without removing obsolete files, except entries listed for [retired-skill cleanup](#retired-skills).
 
 ### Retired skills
 
-`RETIRED_SKILLS` in `tools/install.sh` lists skills merged or removed upstream (currently `wiki-query`, merged into `wiki`). Every skill-installing target calls `remove_retired_skills`, which deletes `<dest>/<retired>` before copying. Retiring or merging a skill needs an entry in that list, or consumers keep the stale copy.
+Every skill-installing target calls `remove_retired_paths` before copying. It processes one list in `tools/install.sh`, `RETIRED_PATHS` (currently `wiki-query` and `orchestrate/references/effort.md`), with entries relative to the target's skills dir: a dir entry is a retired skill, a file entry is a file deleted from a still-shipped skill.
+
+- Entries must be plain relative paths: no leading or trailing slash, no `.` or `..` segments; other shapes are skipped.
+- An entry is skipped if it is a symlink or any intermediate dir under the skills dir is a symlink.
+- A directory is removed recursively and a regular file is removed; anything else, or a missing path, is a silent no-op.
+- Success logs "Removed retired path"; failure warns "Could not remove retired path" and the install continues.
+
+Retiring a skill, or deleting a file from a still-shipped skill, needs a `RETIRED_PATHS` entry, or consumers keep the stale copy.
 
 The `install_*_ours` functions return their skill count on stdout, which callers capture with `$(...)`; any logging inside them or their helpers must go to stderr, or it corrupts the count.
 
@@ -94,7 +101,7 @@ Managed block markers: `<!-- agents-workspace:start -->` … `<!-- agents-worksp
 
 ## Re-install / upgrade
 
-Run the installer again. Removes [retired skills](#retired-skills), overwrites global skills from our template, and upserts the managed boot-policy block.
+Run the installer again. Removes [retired skills and skill files](#retired-skills), overwrites global skills from our template, and upserts the managed boot-policy block.
 
 **Preserved:** consumer `wiki/`, `.agents/skills/`, project-root instruction files, content **outside** managed markers in global instruction files.
 

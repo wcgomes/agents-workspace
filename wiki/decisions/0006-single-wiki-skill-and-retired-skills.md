@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-03). Amends [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) and [ADR 0005](0005-skill-independence-and-lean-coordination.md) where they describe wiki consultation and ingest loading.
+Accepted (2026-11-03). Amends [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) and [ADR 0005](0005-skill-independence-and-lean-coordination.md) where they describe wiki consultation and ingest loading. Amended (2026-11-27) alongside [ADR 0007](0007-default-subagent-model-routing.md): retired skills and files deleted from still-shipped skills are unified as `RETIRED_PATHS` ([installation flow](../domain/installation-flow.md#retired-skills)).
 
 ## Context
 
@@ -14,7 +14,7 @@ Wiki work was split across `wiki-query` (read-only consultation) and `wiki` (set
 - **Progressive disclosure:** `SKILL.md` holds write permission, boundaries, navigation, and routing; `references/ingest.md` owns the HARD-GATE ingest evaluation, `references/maintenance.md` the design principle, Index Entry Contract, setup, structure, maintenance, and lint, and `references/structure.md` the folder layout.
 - **Read-only by default:** edits are allowed only on an explicit wiki request, the coordinator's post-review Learn step, or a delegated handoff that scopes wiki edits. Consultation never authorizes edits.
 - **Learn step:** on a positive pre-check, the coordinator applies the skill's ingest procedure, loading `wiki` if not already loaded.
-- **Retiring skills:** a skill removed upstream is added to `RETIRED_SKILLS` in [`tools/install.sh`](../../tools/install.sh); every skill-installing target deletes `<dest>/<retired>` before copying. See [installation flow](../domain/installation-flow.md#retired-skills).
+- **Retiring skills:** a skill removed upstream is added to `RETIRED_PATHS` in [`tools/install.sh`](../../tools/install.sh); every skill-installing target removes listed paths under its skills dir before copying. See [installation flow](../domain/installation-flow.md#retired-skills).
 
 ## Rationale
 
@@ -24,4 +24,4 @@ Wiki work was split across `wiki-query` (read-only consultation) and `wiki` (set
 ## Consequences
 
 - Wiki or ADR text naming `wiki-query` as a live skill is historical.
-- Retiring or merging a skill requires a `RETIRED_SKILLS` entry, or consumers keep the stale copy.
+- Retiring or merging a skill requires a `RETIRED_PATHS` entry, or consumers keep the stale copy.
