@@ -55,9 +55,9 @@ Choose the smallest complete solution within scope. Reuse existing resources tha
 
 **Parallel writers:** when parallel scopes edit one workspace, use harness isolation if offered. Otherwise run shared build, test, or install steps sequentially after the parallel edits finish.
 
-### Effort
+### Model and effort
 
-Keep current models and settings unless a user-declared mapping or known, native, authorized effort controls apply. Small scope alone does not justify light. If controls are unavailable, unauthorized, or unclear, keep settings and note it; prompt-only guidance is not runtime effort. Read `references/effort.md` before applying a mapping or control, or retrying a failed or `BLOCKED` scope.
+Apply the boot policy's subagent routing to every dispatch, including reviews and retries. If the boot policy defines no subagent routing, keep current models and settings and note it.
 
 ## Phase 4.5: Confirmation (conditional)
 
@@ -167,11 +167,11 @@ Follow the boot policy's wiki steps after review, before the final response. If 
 | `DONE` | Completed, ready for review | Gate-check; review if at a strategic point |
 | `DONE_WITH_CONCERNS` | Completed with flagged issues | Read concerns first |
 | `NEEDS_CONTEXT` | Missing information | Re-dispatch with that information |
-| `BLOCKED` | Cannot complete | Add context, split the task, raise effort, or escalate |
+| `BLOCKED` | Cannot complete | Add context, split the task, raise effort or tier, or escalate |
 
 It applies across the delegation tree, including recomposed work.
 
-**Stuck:** two consecutive dispatches of a scope return `NEEDS_CONTEXT` or `BLOCKED` with no new deliverable, check result, or settled finding. Stop redispatching and declare the blocker. Then decompose differently, ask the user, or apply a justified fallback.
+**Stuck:** two consecutive dispatches of a scope return `NEEDS_CONTEXT` or `BLOCKED` with no new deliverable, check result, or settled finding. Redispatches that change handoff context, effort, or tier under the boot policy's subagent routing do not count; Stuck applies once that retry ladder is exhausted. Stop redispatching and declare the blocker. Then decompose differently, ask the user, or apply a justified fallback.
 
 ## Escalation
 

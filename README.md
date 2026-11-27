@@ -10,7 +10,7 @@
 
 Describe the outcome. Agents Workspace guides your AI assistant to coordinate specialists across research, design, marketing, data analysis, writing, software, and engineering, then bring their work together into a clear, reviewed result.
 
-It distributes reusable skills and instructions, not a separate runtime. Your AI tool supplies the models, tools, and subagent execution.
+It distributes reusable skills and instructions, not a separate runtime. Your AI tool supplies the models, tools, and subagent execution; the policy [routes each subagent's model and effort](#model-routing) by task type.
 
 ## Quick Start
 
@@ -61,6 +61,29 @@ Illustrative requests, not completed case studies:
 - **Wiki:** preserve durable project decisions and conventions. Ask to initialize one; installation never creates it. See [wiki skill](templates/skills/wiki/SKILL.md) for lookup and maintenance.
 - **Specs:** agree on outcomes and acceptance before a new API, migration, or other work needing durable alignment. [Spec builder](templates/skills/spec-builder/SKILL.md) manages those plans under `specs/`, with your confirmation before creation.
 
+## Model routing
+
+The [boot policy](templates/AGENTS.md#subagent-routing) sets model and effort on every subagent dispatch. Work maps to light, standard, or deep tiers in the coordinator's model family, with medium effort by default:
+
+| Family | Light | Standard | Deep |
+|---|---|---|---|
+| Claude | Haiku | Sonnet | Opus |
+| OpenAI | Luna | Terra | Sol |
+| Gemini | Hydrogen | Neon | Carbon |
+
+Other families keep the current model. The coordinator's own model never changes. Tiers above deep and fast/pro variants are used only when you ask; a `## Model routing` section in your instruction file counts as asking.
+
+To override, tell the coordinator in chat, or add a `## Model routing` section to the project's instruction file (e.g., `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) or to your global instruction file outside the managed block; the project section wins:
+
+```markdown
+## Model routing
+
+- standard: Opus, effort high
+- light: Sonnet
+```
+
+Chat instructions win over this section; anything it omits uses the defaults. The coordinator offers once to record a lasting chat override there. For Copilot, keep overrides out of its dedicated instructions file, which reinstalling replaces in full.
+
 ## Installation reference
 
 Reinstalling updates the shared policy and may overwrite matching skill and agent files. Instructions outside that policy are preserved, except in Copilot’s dedicated instructions file, which is replaced in full.
@@ -105,6 +128,6 @@ To use checkout edits instead of remote `main`, copy the [skill sources](templat
 
 ## Further reading
 
-- [Boot policy](templates/AGENTS.md): delegation boundaries and the short path for trivial work.
-- [Orchestration](templates/skills/orchestrate/SKILL.md): coordination, approval, evidence, and model/effort controls; [review loop](templates/skills/orchestrate/references/review-loop.md): finding resolution and convergence.
+- [Boot policy](templates/AGENTS.md): delegation boundaries, subagent model routing, and the short path for trivial work.
+- [Orchestration](templates/skills/orchestrate/SKILL.md): coordination, approval, and evidence; [review loop](templates/skills/orchestrate/references/review-loop.md): finding resolution and convergence.
 - [Skill builder](templates/skills/skill-builder/SKILL.md): authoring reusable skills. [Contributor guidance](AGENTS.md): maintaining this distribution rather than installed copies.

@@ -55,6 +55,24 @@ Trivial means all hold: single file; no behavior, contract, or interface change;
 - Constraints also require self-verification and a brief inline return: status (`DONE`/`DONE_WITH_CONCERNS`/`NEEDS_CONTEXT`/`BLOCKED`), checks run with results, files touched.
 - A missing, timed-out, empty, or malformed return counts as `not run`. Retry once, then report.
 
+### Subagent routing
+
+Coordinators only: on every subagent dispatch, including the Trivial fast path executor, set that subagent's model and effort explicitly. Never change the coordinator's own model. If the tool cannot set them, leave them unchanged and note it.
+
+| Tier | Use for |
+|---|---|
+| light | search/locate, read and summarize, extraction, running tests and triaging logs, already-specified mechanical edits |
+| standard | default: implementation, writing tests, review, debugging |
+| deep | design decisions with a high, hard-to-reverse cost of error: public contract, data migration, security design, concurrency design |
+
+Models (light / standard / deep) by the coordinator's family: Claude → Haiku / Sonnet / Opus; OpenAI → Luna / Terra / Sol; Gemini → Hydrogen / Neon / Carbon; other → keep current. Unless the user asks, no provider switch, tier above deep, or fast/pro variant.
+
+- **Selection:** when in doubt, standard. Light only when done criteria are mechanically verifiable and no implementation decisions remain. Deep only when the handoff names the deep criterion, on escalation, when the user asks, or to review deep work.
+- **Effort:** `medium` by default; `low` for search/locate only; `high` for reviews and for hard or high-impact implementation whose design is already decided (shared libs, cross-app changes, critical flows), with the reason in the handoff.
+- **Overrides:** user in chat > a `## Model routing` section in the project's or user's instruction file, outside this block (counts as the user asking; project wins) > these defaults; unspecified parts fall back. Offer once to record a lasting chat override there.
+- **Retry** on failure or `BLOCKED`: if the handoff lacked context, fix it and retry unchanged. Otherwise raise effort (max `high`) if it was close; move up one tier if it misread or effort is already `high` (at deep, raise effort). At deep with `high`, stop and report `BLOCKED`.
+- **Review** on the executor's tier or above, never light.
+
 ### No-subagent mode
 
 If subagents cannot be spawned, state this degradation once and run separate passes: plan, execute, then a self-review checklist against done criteria. Keep evidence and status rules. Record independent review as `not run`.
