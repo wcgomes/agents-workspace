@@ -25,8 +25,11 @@ AGENCY_REPO_NAME="agency-agents-main"
 ALL_TOOLS=(antigravity claude codex copilot grok opencode)
 MARKER_START="<!-- agents-workspace:start -->"
 MARKER_END="<!-- agents-workspace:end -->"
-# Skills merged or removed upstream; deleted from each target skill dir on install.
-RETIRED_SKILLS=(wiki-query)
+# Paths removed upstream, relative to each target's skills dir; deleted on
+# install. A dir entry is a retired skill; a file entry is a file deleted from a
+# still-shipped skill (installs copy over existing dirs, so it would linger).
+# Entries are plain relative paths: no leading or trailing slash, no . or .. segments.
+RETIRED_PATHS=(wiki-query orchestrate/references/effort.md)
 
 if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
   C_GREEN='\033[0;32m'
@@ -329,16 +332,38 @@ ensure_subagent_mode() {
   fi
 }
 
-# Remove retired skill dirs from a skill dest base. Logs to stderr because
-# callers capture stdout as the installed-skill count.
-remove_retired_skills() {
+# Remove retired skill dirs and files from a skill dest base. Logs to stderr
+# because callers capture stdout as the installed-skill count.
+remove_retired_paths() {
   local dest_base="$1"
-  local name
+  local rel path parent rm_flags
   [[ -n "$dest_base" ]] || return 0
-  for name in ${RETIRED_SKILLS[@]+"${RETIRED_SKILLS[@]}"}; do
-    [[ -n "$name" && -d "$dest_base/$name" ]] || continue
-    rm -rf -- "${dest_base:?}/${name:?}"
-    info "Removed retired skill -> $(sed "s|^${HOME}|~|" <<<"$dest_base/$name")" >&2
+  for rel in ${RETIRED_PATHS[@]+"${RETIRED_PATHS[@]}"}; do
+    [[ -n "$rel" ]] || continue
+    case "$rel" in
+      /*|*/|.|..|./*|../*|*/.|*/..|*/./*|*/../*|*//*) continue ;;
+    esac
+    path="${dest_base:?}/$rel"
+    [[ -L "$path" ]] && continue
+    # Skip if any dir between dest_base and the path is a symlink, so removal
+    # never reaches outside the skills dir.
+    parent="$(dirname "$rel")"
+    while [[ "$parent" != "." ]]; do
+      [[ -L "$dest_base/$parent" ]] && continue 2
+      parent="$(dirname "$parent")"
+    done
+    if [[ -d "$path" ]]; then
+      rm_flags="-rf"
+    elif [[ -f "$path" ]]; then
+      rm_flags="-f"
+    else
+      continue
+    fi
+    if rm "$rm_flags" -- "$path"; then
+      info "Removed retired path -> $(sed "s|^${HOME}|~|" <<<"$path")" >&2
+    else
+      warn "Could not remove retired path -> $(sed "s|^${HOME}|~|" <<<"$path")" >&2
+    fi
   done
 }
 
@@ -347,7 +372,7 @@ install_opencode_ours() {
   local dest_base="${HOME}/.config/opencode/skills"
   local count=0
   mkdir -p "$dest_base"
-  remove_retired_skills "$dest_base"
+  remove_retired_paths "$dest_base"
   for skill_dir in "$src"/*/; do
     [[ -f "$skill_dir/SKILL.md" ]] || continue
     local name; name="$(basename "$skill_dir")"
@@ -363,7 +388,7 @@ install_claude_ours() {
   local dest_base="${HOME}/.claude/skills"
   local count=0
   mkdir -p "$dest_base"
-  remove_retired_skills "$dest_base"
+  remove_retired_paths "$dest_base"
   for skill_dir in "$src"/*/; do
     [[ -f "$skill_dir/SKILL.md" ]] || continue
     local name; name="$(basename "$skill_dir")"
@@ -379,7 +404,7 @@ install_copilot_ours() {
   local dest_base="${HOME}/.copilot/skills"
   local count=0
   mkdir -p "$dest_base"
-  remove_retired_skills "$dest_base"
+  remove_retired_paths "$dest_base"
   for skill_dir in "$src"/*/; do
     [[ -f "$skill_dir/SKILL.md" ]] || continue
     local name; name="$(basename "$skill_dir")"
@@ -395,7 +420,7 @@ install_antigravity_ours() {
   local dest_base="${HOME}/.gemini/antigravity/skills"
   local count=0
   mkdir -p "$dest_base"
-  remove_retired_skills "$dest_base"
+  remove_retired_paths "$dest_base"
   for skill_dir in "$src"/*/; do
     [[ -f "$skill_dir/SKILL.md" ]] || continue
     local name; name="$(basename "$skill_dir")"
@@ -411,7 +436,7 @@ install_grok_ours() {
   local dest_base="$(grok_home)/skills"
   local count=0
   mkdir -p "$dest_base"
-  remove_retired_skills "$dest_base"
+  remove_retired_paths "$dest_base"
   for skill_dir in "$src"/*/; do
     [[ -f "$skill_dir/SKILL.md" ]] || continue
     local name; name="$(basename "$skill_dir")"
@@ -429,7 +454,7 @@ install_codex_ours() {
   local dest_base="${HOME}/.agents/skills"
   local count=0
   mkdir -p "$dest_base"
-  remove_retired_skills "$dest_base"
+  remove_retired_paths "$dest_base"
   for skill_dir in "$src"/*/; do
     [[ -f "$skill_dir/SKILL.md" ]] || continue
     local name; name="$(basename "$skill_dir")"

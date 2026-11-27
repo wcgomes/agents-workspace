@@ -86,7 +86,7 @@ Chat instructions win over this section; anything it omits uses the defaults. Th
 
 ## Installation reference
 
-Reinstalling updates the shared policy and may overwrite matching skill and agent files. Instructions outside that policy are preserved, except in Copilot’s dedicated instructions file, which is replaced in full.
+Reinstalling updates the shared policy, may overwrite matching skill and agent files, and removes retired skill paths listed in the installer. Instructions outside that policy are preserved, except in Copilot’s dedicated instructions file, which is replaced in full.
 
 ### Installer options
 
