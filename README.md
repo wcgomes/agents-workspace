@@ -134,13 +134,27 @@ Host limits: Claude Code blocks nested subagents and edits for read-only profile
 
 ### Upgrading from agency-agents
 
-Earlier versions installed The Agency's specialist catalog. Reinstalling no longer adds or updates it and does not delete it. To remove those agents, delete the files that carry the `agents-workspace-specialist` marker, after reviewing the list, for example:
+Earlier versions installed The Agency's specialist catalog. Reinstalling no longer adds or updates it and does not delete it. For a clean environment, run these steps in order. Steps 1 and 2 delete files permanently; review what they match first.
 
-```bash
-grep -rl "agents-workspace-specialist:start" ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents ~/.grok/agents ~/.gemini/config/skills 2>/dev/null
-```
+1. List the old Agency agents (files carrying the `agents-workspace-specialist` marker), then delete them:
 
-Codex copies (`~/.codex/agents/*.toml`) carry no marker; remove them by name if you want them gone.
+   ```bash
+   grep -rl "agents-workspace-specialist:start" ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents ~/.grok/agents ~/.gemini/config/skills 2>/dev/null
+   ```
+
+   ```bash
+   grep -rl "agents-workspace-specialist:start" ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents ~/.grok/agents ~/.gemini/config/skills 2>/dev/null | xargs -I{} rm -- "{}"
+   ```
+
+   Codex copies (`~/.codex/agents/*.toml`) carry no marker; remove them by name.
+
+2. Remove only this project's skills, so no file from an older version lingers (the installer copies over existing folders and removes only the paths it lists as retired). Other skills stay untouched:
+
+   ```bash
+   for d in ~/.claude/skills ~/.agents/skills ~/.copilot/skills ~/.gemini/antigravity/skills "${GROK_HOME:-$HOME/.grok}/skills" ~/.config/opencode/skills; do for s in build review orchestrate spec-builder wiki skill-builder wiki-query; do rm -rf "$d/$s"; done; done
+   ```
+
+3. Reinstall with the [Quick Start](#quick-start) command.
 
 ### Using local edits
 
