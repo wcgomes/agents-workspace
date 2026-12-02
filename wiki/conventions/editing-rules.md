@@ -99,6 +99,7 @@ When changing the distribution repository:
 - [ ] New skill under `templates/skills/`? → Remind user `install.sh` discovers via `templates/skills/*/SKILL.md`
 - [ ] Agent profile changed or added under `templates/agents/`? → Check `render_agent` per tool; remind user to run `install.sh`
 - [ ] File removed from a shipped skill, or a skill retired? → Add a `RETIRED_PATHS` entry
+- [ ] Skill added, renamed, or retired? → Update the `SKILLS` list in `tools/uninstall.sh`
 - [ ] `templates/AGENTS.md` changed? → Notify re-run `install.sh` (global marker-upsert)
 - [ ] Root meta `AGENTS.md` changed? → Keep short; no consumer install impact
 - [ ] Wiki page added/removed? → Update `wiki/index.md`

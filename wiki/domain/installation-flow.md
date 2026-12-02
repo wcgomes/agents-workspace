@@ -105,6 +105,10 @@ The `install_*_ours` functions return their skill count on stdout, which callers
 
 Managed block markers: `<!-- agents-workspace:start -->` … `<!-- agents-workspace:end -->`.
 
+## Uninstall
+
+[`tools/uninstall.sh`](../../tools/uninstall.sh) removes, in every tool, the shipped skill folders (plus the retired `wiki-query`), agent files carrying `agents-workspace:agent` or the old `agents-workspace-specialist` marker (an Antigravity Agency agent is a skill folder, removed whole), the managed boot-policy block (deleting a file left empty), and Copilot's dedicated instructions file. `--dry-run` lists without removing. It runs standalone (no download) and is safe to rerun. Codex copies of old Agency agents carry no marker and are not removed. When a skill is added or renamed, update its `SKILLS` list.
+
 ## Re-install / upgrade
 
 Run the installer again. Removes [retired skills and skill files](#retired-skills), overwrites global skills from our template, and upserts the managed boot-policy block.

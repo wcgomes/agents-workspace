@@ -134,46 +134,21 @@ Host limits: Claude Code blocks nested subagents and edits for read-only profile
 
 ### Removing everything
 
-This example removes what agents-workspace installs in every tool: its skills, its agent profiles, agents left by earlier Agency installs, and the managed boot-policy block. Your own skills, agents, and instructions outside the managed block stay; an instruction file left empty is deleted. It deletes files permanently, so review it before running.
+[`tools/uninstall.sh`](tools/uninstall.sh) removes what agents-workspace installs in every tool: its skills, its agent profiles, agents left by earlier Agency installs, and the managed boot-policy block. Your own skills, agents, and instructions outside the managed block stay; an instruction file left empty is deleted. Removal is permanent, so list what it would remove first:
 
 ```bash
-#!/usr/bin/env bash
-# Remove everything agents-workspace installed. Your own skills, agents,
-# and instructions outside the managed block are kept.
-set -u
-GROK="${GROK_HOME:-$HOME/.grok}"
-CODEX="${CODEX_HOME:-$HOME/.codex}"
+curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/uninstall.sh | bash -s -- --dry-run
+```
 
-# 1. Skills shipped by this project (other skills are kept).
-for d in ~/.claude/skills ~/.agents/skills ~/.copilot/skills ~/.gemini/antigravity/skills "$GROK/skills" ~/.config/opencode/skills; do
-  for s in build review orchestrate spec-builder wiki skill-builder wiki-query; do
-    rm -rf "${d:?}/$s"
-  done
-done
+Then remove:
 
-# 2. Agent profiles from this installer and agents from earlier Agency
-#    installs, found by their markers. Antigravity Agency agents are skill
-#    folders, so their folder goes too.
-grep -rlE "agents-workspace:agent|agents-workspace-specialist:start" \
-  ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents \
-  "$GROK/agents" "$CODEX/agents" ~/.gemini/config/agents ~/.gemini/config/skills 2>/dev/null |
-while IFS= read -r f; do
-  if [ "$(basename "$f")" = "SKILL.md" ]; then rm -rf -- "$(dirname "$f")"; else rm -f -- "$f"; fi
-done
-
-# 3. Boot policy: remove only the managed block; the rest of each file stays.
-#    A file left with nothing but blank lines is deleted.
-for f in ~/.claude/CLAUDE.md "$CODEX/AGENTS.md" "$GROK/AGENTS.md" ~/.config/opencode/AGENTS.md ~/.gemini/GEMINI.md; do
-  [ -f "$f" ] || continue
-  awk '/<!-- agents-workspace:start -->/{skip=1} !skip{print} /<!-- agents-workspace:end -->/{skip=0}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
-  grep -q '[^[:space:]]' "$f" || rm -f "$f"
-done
-rm -f ~/.copilot/instructions/agents-workspace.instructions.md
+```bash
+curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/uninstall.sh | bash
 ```
 
 Codex copies of earlier Agency agents (`~/.codex/agents/*.toml`) carry no marker; remove them by name.
 
-To upgrade cleanly from an earlier version, including one with The Agency's catalog, run this script and then the [Quick Start](#quick-start) command. Reinstalling alone never deletes old Agency agents and leaves files removed from skills in place unless the installer lists them as retired.
+To upgrade cleanly from an earlier version, including one with The Agency's catalog, uninstall and then run the [Quick Start](#quick-start) command. Reinstalling alone never deletes old Agency agents and leaves files removed from skills in place unless the installer lists them as retired.
 
 ### Using local edits
 
