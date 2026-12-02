@@ -31,7 +31,7 @@ Even when run from a local clone, **local WIP is not installed**. For local test
 | Antigravity | `~/.gemini/config/agents/<name>.md` | `subagent: true` |
 | Claude Code | `~/.claude/agents/<name>.md` | `disallowedTools` (`Agent`; plus `Write, Edit, NotebookEdit` for `reviewer`/`researcher`); `skills` preloads `build` or `review` |
 | Codex | `${CODEX_HOME:-~/.codex}/agents/<name>.toml` | `name`, `description`, `developer_instructions` only; custom agents cannot set a sandbox |
-| Copilot | `~/.copilot/agents/<name>.agent.md` | `tools: ["read", "search"]` for `researcher` |
+| Copilot | `~/.copilot/agents/<name>.agent.md` | `tools: ["read", "search"]` for `researcher`, so it cannot run checks there |
 | Grok Build | `${GROK_HOME:-~/.grok}/agents/<name>.md` | none documented; `name` and `description` only |
 | OpenCode | `~/.config/opencode/agents/<name>.md` | `mode: subagent`; `permissions` list (OpenCode 2 syntax; older versions may ignore it) denies `edit` for `reviewer`/`researcher` |
 

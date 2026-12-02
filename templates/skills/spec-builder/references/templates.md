@@ -65,7 +65,7 @@ Include only applicable sections. Source specs use the same Requirement/Scenario
 
 ## 3. tasks.md
 
-Executable "how" for implementation handoffs: dependency order, `[P]` for parallelizable tasks, paths per task, checkpoint per phase, and an executor per task: `main` when the task depends on the planning conversation or is small and localized; `builder` when it is self-contained and large (several phases, many files, long output). **Software:** write test → confirm failure → implement; checkpoint maps spec scenario to passing test.
+Executable "how" for implementation handoffs: dependency order, `[P]` for parallelizable tasks, paths per task, checkpoint per phase, and an executor per task: `main` for work the main session keeps (it depends on the planning conversation, integrates results, decides, needs the user, or is a small, localized change), with no tier because the main session runs on the user's model; `builder` when it is self-contained and large (several phases, many files, long output), with the routing tier it needs: `light` when done criteria are mechanically verifiable and no implementation decisions remain, `deep` for a design decision with a high, hard-to-reverse cost of error, `standard` otherwise. **Software:** write test → confirm failure → implement; checkpoint maps spec scenario to passing test.
 
 ```markdown
 # Tasks: <change-id>
@@ -79,7 +79,7 @@ Readiness: `analyze` must pass before implementation; review runs `verify` again
 - <task id> produces <exact signature, schema, or file> consumed by <task id>
 
 ## 1. <phase>
-- [ ] 1.1 <task> [P] (path: file.ext) (executor: builder)
+- [ ] 1.1 <task> [P] (path: file.ext) (executor: builder, tier: standard)
 - [ ] 1.2 <task> (path: file.ext) (executor: main)
 
 ## Checkpoint

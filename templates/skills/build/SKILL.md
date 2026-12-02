@@ -23,7 +23,7 @@ Rules that stop or bound the work come first; follow them even after context com
 
 - **Defects:** reproduce first, find the cause, then fix. Add a check that would have caught it when proportionate.
 - **Small verified steps:** change, then run the narrowest relevant check, then continue. When the contract is known, write or update the test first and watch it fail.
-- **Full verification before done:** run the project's relevant suite and checks, not only the new test. Report every failure by name, including pre-existing ones.
+- **Full verification before done:** run the project's relevant suite and checks, not only the new test, unless the handoff limits checks to its scope. Report every failure by name, including pre-existing ones.
 - **Observable behavior:** when safe and proportionate, run or observe the deliverable in use; cover the normal path, relevant edge cases, and controls for identified critical risks.
 - **Lean context:** send long output (tests, builds, logs) to a file and read the failures. Never paste large diffs or files into messages; pass paths.
 - **Long scopes:** after each stage, append progress, decisions, checks, and what remains to the report file when one is named. Make version-control commits at stable points only when the task allows commits.

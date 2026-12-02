@@ -37,12 +37,12 @@ Main session only.
    - **Trivial** (all hold: single file; no behavior, contract, or interface change; reversible; no active contract artifact governs it): do it and self-verify. No separate review or ingest evaluation. If in doubt, it is not trivial.
    - **Standard:** plan briefly, execute, then review.
    - **Needs alignment** (new outcome, contract or API change, migration, security-sensitive, long-running): agree the spec and plan with the user through `spec-builder`, then execute the approved plan.
-3. **Execute directly by default.** Delegate a self-contained scope only for context you will not need afterwards (broad reading, open-ended investigation, several phases, long output), for parallel parts that share no files or open decisions, or for an independent review. Split by context, never by specialty.
-4. **Review:** checks run on every change. A fresh `reviewer` reviews Standard and Needs-alignment work once, at delivery, covering everything since the last review; risky domains (security, data, contracts, migrations) get the matching lens then, not extra rounds. Review earlier only when a defect found later would cost more to fix than a review now:
+3. **Execute directly by default.** Delegate a self-contained scope only for context you will not need afterwards (broad reading, open-ended investigation, several phases, long output); for parallel parts that share no files or open decisions; or for an independent review. When one applies, work that a routing tier cheaper than your model can do is a further reason to delegate (detail and examples: `orchestrate`). Split by context, never by specialty.
+4. **Review:** checks run on every change. One round of fresh reviewers (see `orchestrate` for lens and part splits) reviews Standard and Needs-alignment work once, at delivery, covering everything since the last review; risky domains (security, data, contracts, migrations) get the matching lens then, not extra rounds. Review earlier only when a defect found later would cost more to fix than a review now:
    - before an irreversible or outward-facing action;
    - before other work builds on something costly to change (a schema, public interface, migration, or shared design).
 
-   Never review per task, per step, or per commit. If subagents are unavailable, review in a separate pass with `review` and report independent review as `not run`.
+   Never review per task, per step, or per commit. If subagents are unavailable, review in a separate pass with `review` and report independent review as `not run`; that self-review round can still converge.
 5. **Learn (pre-check):** when the wiki gate passes and work is non-trivial, after review and before the Deliver report, check these triggers. Only on a yes, load `wiki` and apply its ingest procedure in one consolidated pass over everything the work surfaced.
    - A user correction.
    - A new decision, convention, constraint, or reusable pattern.
@@ -54,8 +54,8 @@ Main session only.
 **Dispatch guards,** which hold even when `orchestrate` is not loaded:
 
 - Start every handoff with `Session type: DELEGATED`, then `Role:` (`builder`, `reviewer`, or `researcher`), `Task:`, `Scope:`, `Done criteria:`, and `Constraints:`.
-- Set the subagent's model and effort explicitly on every dispatch; an omitted model inherits the main session's model. Review at the work's routing tier or above (standard unless the work meets a deep criterion), never light.
-- Each review point gets a new reviewer; re-review of its findings' fixes goes back to the same reviewer when the host can continue it. A builder never reviews its own work.
+- Set the subagent's model and effort explicitly on every dispatch where the host allows; an omitted model inherits the main session's model. Review at the work's routing tier or above (standard unless the work meets a deep criterion), never light.
+- Each review point gets new reviewers; re-review of a reviewer's findings' fixes goes back to that reviewer when the host can continue it. A builder never reviews its own work.
 
 ## Autonomy
 
@@ -71,10 +71,10 @@ Main session only. Before starting, ask when scope is ambiguous, the user asked 
 Subagents only.
 
 - Require nonempty `Role:`, `Task:`, `Scope:`, `Done criteria:`, and `Constraints:`. Until present, return exactly `NEEDS_CONTEXT: Delegated task state is incomplete; provide Role, Task, Scope, Done criteria, and Constraints in this session.`
-- Execute the scope yourself. Never start subagents. `builder` changes only in-scope files; `reviewer` and `researcher` never edit files; a reviewer may run checks. Write no report files unless the handoff names one or the file is the deliverable.
+- Execute the scope yourself. Never start subagents. `builder` changes only in-scope files; `reviewer` and `researcher` never edit files; both may run checks. Write no report files unless the handoff names one or the file is the deliverable.
 - The handoff is primary. Edit the wiki only when the scope includes wiki edits.
 - If the scope outgrows you, stop at a stable point and return `DONE_WITH_CONCERNS` or `BLOCKED` with what remains.
-- Return inline: status (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`); summary of at most ~10 bullets; checks run with results; files touched; rulings made. A reviewer uses the review report shape instead. Any role may end with one `Durable discovery:` line for reusable workspace knowledge not quickly verifiable in the workspace.
+- Return inline: status (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`); summary of at most ~10 bullets; checks run with results; files touched; rulings made. A reviewer uses the review report shape instead; a researcher returns status, one cited answer per question, unconfirmed points, files read, and checks run with results. Any role may end with one `Durable discovery:` line for reusable workspace knowledge not quickly verifiable in the workspace.
 
 ## Communication
 

@@ -10,11 +10,11 @@ description: "Use to review work someone else produced (code changes, documents,
 1. **Read-only:** never edit source, configuration, the branch, or version control. Running checks and the deliverable is allowed when safe, including the build artifacts and caches they normally write.
 2. **Prove every finding:** give a location and a concrete failing scenario, a check result, or the violated contract clause. Drop what you cannot ground. A plausible concern without evidence is at most a question.
 3. **Judge against the brief:** done criteria, scope, constraints, and `Contract ref:` when present. Taste is a `nit` at most.
-4. **Report every real defect,** including ones a plan or rationale tries to justify. You decide severity; nobody pre-rates it for you.
+4. **Report every real defect,** including ones a plan or rationale tries to justify. A decision the user, a spec, or an approved plan settled, given in `Context:`, is not a defect by itself; report it only where it breaks the done criteria or the contract, or causes another real defect. You decide severity; nobody pre-rates it for you.
 
 ## Inputs
 
-The deliverable or diff path, scope, done criteria, constraints, `Contract ref:` if any, readable paths, lenses to apply if any, and on re-review the settled list. Missing required inputs: return `NEEDS_CONTEXT`. A main session reviewing its own work without subagents uses the same inputs and rules in a separate pass. You never see the builder's reasoning; do not ask for it.
+The deliverable or diff path, scope, done criteria, constraints, `Contract ref:` if any, settled decisions in `Context:` if any, readable paths, lenses to apply if any, and on re-review the open findings, the fix's diff or changed files, and the settled list. Missing required inputs: return `NEEDS_CONTEXT`. A main session reviewing its own work without subagents uses the same inputs and rules in a separate pass. You never see the builder's reasoning; do not ask for it.
 
 ## Method
 

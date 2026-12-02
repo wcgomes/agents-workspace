@@ -33,8 +33,8 @@ You do not need a wiki or a spec to start.
 ## How it works
 
 1. **Your main assistant does the work.** It clarifies the outcome, plans, and executes directly by default. Larger or riskier work starts with a spec you approve.
-2. **It delegates only what earns a fresh context:** broad research, a self-contained part too large to carry, or parts that can run in parallel. Each subagent owns its whole part and returns a short summary.
-3. **Work is checked.** Checks run on every change. A fresh reviewer, who never saw how the work was done, checks it once at delivery, and earlier only when fixing a mistake later would cost more than reviewing now, such as before an irreversible action or before other work builds on a schema or public interface.
+2. **It delegates only what earns a fresh context:** broad research, a self-contained part too large to carry, parts that can run in parallel, or independent review. When work qualifies and a cheaper model can do it, that adds weight; in a spec's plan, each delegated task names its tier. Each subagent owns its whole part and returns a short summary.
+3. **Work is checked.** Checks run on every change. Fresh reviewers, who never saw how the work was done, check it once at delivery, and earlier only when fixing a mistake later would cost more than reviewing now, such as before an irreversible action or before other work builds on a schema or public interface.
 4. **You decide what matters.** After you approve a plan, the assistant continues without check-ins, records the choices it made for you, and stops only for irreversible, security-sensitive, or outward-facing actions.
 
 ### Agent profiles
@@ -43,7 +43,7 @@ You do not need a wiki or a spec to start.
 |---|---|
 | `builder` | Owns one self-contained scope end to end: implementation, tests, docs |
 | `reviewer` | Checks someone else's work with a fresh context; read-only except running checks |
-| `researcher` | Answers factual questions read-only, with citations and no recommendations |
+| `researcher` | Answers factual questions read-only except running checks, with citations and no recommendations |
 
 Profiles are defined by tools, permissions, and return shape, not by profession. Domain know-how lives in skills that the main assistant and subagents share. See [ADR 0008](wiki/decisions/0008-direct-execution-and-role-profiles.md).
 
@@ -55,7 +55,7 @@ Profiles are defined by tools, permissions, and return shape, not by profession.
 
 ## Context and token use
 
-Each subagent starts with a fresh context and has to re-read what it needs, so the workflow delegates only when that pays off: large disposable context, parallel parts, or independent review. Long command output goes to files, handoffs pass paths instead of pasted content, and still-valid evidence is reused.
+Each subagent starts with a fresh context and has to re-read what it needs, so the workflow delegates only when that pays off: large disposable context, parallel parts, or independent review, with a cheaper model as added weight. Long command output goes to files, handoffs pass paths instead of pasted content, and still-valid evidence is reused.
 
 Review and delegation still cost time and tokens. Total cost varies with the task, models, and host tool; savings are not guaranteed.
 
@@ -130,7 +130,7 @@ These are installer destinations, not an end-to-end compatibility guarantee.
 
 `$GROK_HOME` overrides Grok's base directory; `$CODEX_HOME` overrides Codex's boot-policy and agent directories, not its skills path.
 
-Host limits: Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list (older versions may ignore it); Copilot limits `researcher` to read and search tools. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
+Host limits: Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list (older versions may ignore it); Copilot limits `researcher` to read and search tools, so there it cannot run checks; send check runs to a `builder` told not to edit. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
 
 ### Removing everything
 

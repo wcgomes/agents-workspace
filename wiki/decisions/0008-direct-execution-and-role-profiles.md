@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-01). Supersedes the "coordinator never executes" rule, specialist matching, and `Act as:` from [ADR 0005](0005-skill-independence-and-lean-coordination.md). Amends [ADR 0003](0003-empirical-validation.md) (evidence rules move to the boot policy's Working Defaults), [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) (the single wiki writer is the main session or one `builder`), and [ADR 0007](0007-default-subagent-model-routing.md) (profiles carry no model or effort).
+Accepted (2026-12-01). Amended by [ADR 0010](0010-tier-aware-delegation.md) and [ADR 0011](0011-review-attention-and-orchestrate-disclosure.md) (2026-12-02). Supersedes the "coordinator never executes" rule, specialist matching, and `Act as:` from [ADR 0005](0005-skill-independence-and-lean-coordination.md). Amends [ADR 0003](0003-empirical-validation.md) (evidence rules move to the boot policy's Working Defaults), [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) (the single wiki writer is the main session or one `builder`), and [ADR 0007](0007-default-subagent-model-routing.md) (profiles carry no model or effort).
 
 ## Context
 

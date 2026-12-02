@@ -6,7 +6,7 @@ For the session that owns the work and receives review findings.
 
 - **Cap:** three review rounds per scope. At the cap, stop dispatching and adjudicate (below).
 - **Churn:** if reverting an earlier fix would resolve a new finding, stop and decide which outcome the contract requires; if neither does, ask the user.
-- **New reviewer per review point;** re-review goes back to the reviewer that raised the findings. The builder never reviews its own work.
+- **New reviewers per review point;** re-review goes back to the reviewer that raised the findings. The builder never reviews its own work.
 
 ## Before acting
 
@@ -37,6 +37,7 @@ Acceptance never waives done criteria, requirements, or required verification.
 - A **clean round** has no unsettled `blocker` or `major` and no reviewer return counted as `not run`.
 - One clean round converges the scope. Fixes to `minor` or `nit` after convergence need no new round unless they touch a `blocker` or `major` scope.
 - A missing, timed-out, empty, or malformed reviewer return counts as `not run`, never as zero findings: retry once, then report the gap.
+- Without subagents, the main session's separate review pass is a round and can converge; its independent review `not run` is a delivery label, not an open round.
 
 ## At the cap
 

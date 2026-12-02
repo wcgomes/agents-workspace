@@ -31,7 +31,7 @@ Skills are loaded in three progressive stages:
 |---|---|---|---|
 | `build` | Producing or changing a non-trivial deliverable, directly or as a `builder` | Read the plan, reproduce defects, verified steps, stable-point stops, report | `templates/skills/` |
 | `review` | Reviewing others' work, or resolving returned findings | Proven findings, severity, report; one file per lens in `references/lenses/`, loaded only when named; `references/resolution.md` for resolution and convergence | `templates/skills/` |
-| `orchestrate` | Main session before the first delegation of a task, or executing a multi-task plan | When and how to delegate, handoff format, model routing, executor per task, work ledger, integration, evidence, synthesis | `templates/skills/` |
+| `orchestrate` | Main session before the first delegation of a task, or executing a multi-task plan | When and how to delegate, handoff format, model routing, review dispatch, integration; `references/plans.md` adds executor per task, work ledger, evidence, and synthesis for multi-task plans | `templates/skills/` |
 | `wiki` | Writing a wiki: explicit requests, setup, maintenance, lint, post-review ingestion after a positive Learn (pre-check); reading needs no skill | Workspace-is-memory principle and write permission; `references/` hold ingest, maintenance, and layout rules ([ADR 0006](../decisions/0006-single-wiki-skill-and-retired-skills.md), [ADR 0009](../decisions/0009-skill-free-wiki-reading.md)) | `templates/skills/` |
 | `skill-builder` | Creating or improving skills | Authoring following agentskills.io spec | `templates/skills/` |
 | `spec-builder` | Work needs a durable outcome contract before execution | Specs, proposals, task plans for spec-driven development | `templates/skills/` |

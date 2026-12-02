@@ -132,7 +132,7 @@ Prerequisite: user confirmed spec creation (HARD-GATE).
 ### `plan`
 - Derive `tasks.md` from the clarified spec and proposal decisions, using `design.md` when present.
 - Dependency-ordered; mark parallelizable items `[P]`; file paths per task; checkpoint validation per phase.
-- Mark each task's executor (`main` or `builder`) and group steps that depend on each other's results into one task. List global constraints and cross-task interfaces with exact values so executors need not re-derive them.
+- Mark each task's executor (`main` or `builder`), and for `builder` tasks the routing tier (`light`, `standard`, or `deep`) chosen now, while the planning context is fresh. `main` marks work the main session keeps (it depends on the planning conversation, integrates results, decides, needs the user, or is a small, localized change) and carries no tier, since the main session runs on the user's model. Group steps that depend on each other's results into one task. List global constraints and cross-task interfaces with exact values so executors need not re-derive them.
 - **Software:** order tasks test-first (write test, confirm failing, then implement).
 - Reapply the overflow rule; planning alone never justifies creating `design.md`.
 - **Handoff preparation:** produce handoff inputs; execution waits for `analyze`. Every in-scope implementation handoff MUST include `Contract ref: specs/changes/<id>/`.
