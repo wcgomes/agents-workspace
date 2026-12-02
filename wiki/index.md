@@ -22,3 +22,4 @@
 - [ADR 0006: Single Wiki Skill and Retired Skills](decisions/0006-single-wiki-skill-and-retired-skills.md) — wiki, skills, installer, retired — Records merged wiki skill and installer retired-skill removal.
 - [ADR 0007: Default Subagent Model Routing](decisions/0007-default-subagent-model-routing.md) — routing, models, effort, boot-policy — Records default model tiers and effort rules in the boot policy.
 - [ADR 0008: Direct Execution and Role Profiles](decisions/0008-direct-execution-and-role-profiles.md) — delegation, profiles, build, review, agency — Records direct execution, three role profiles, shared skills, and agency removal.
+- [ADR 0009: Skill-Free Wiki Reading](decisions/0009-skill-free-wiki-reading.md) — wiki, reading, memory, learn — Records boot-policy wiki reading and the workspace-is-memory principle.

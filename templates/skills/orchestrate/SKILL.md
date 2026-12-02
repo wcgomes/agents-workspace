@@ -48,7 +48,7 @@ Context: <optional: task-critical facts, paths, decisions>
 Contract ref: <optional: artifact that governs the task>
 ```
 
-- Pass paths, never pasted diffs, files, or accumulated history. Include interfaces and decisions from earlier work that the scope needs.
+- Pass paths, never pasted diffs, files, or accumulated history. Include interfaces and decisions from earlier work, and the wiki pages, that the scope needs.
 - Name a report file in `Constraints:` for long scopes.
 - **Researcher:** ask factual questions; omit the goal when it could bias the answer.
 - **Reviewer:** give only the deliverable or diff path, scope, done criteria, constraints, contract ref, readable paths, lenses to apply (see [Review dispatch](#review-dispatch)), and the settled list on re-review; never the builder's reasoning.
@@ -132,4 +132,4 @@ Per criterion, record evidence as `complete`, `partial`, `blocked`, or `N/A` (no
 - What changed and checks with observed results.
 - Every ruling, each with its cost if wrong.
 - Gaps, causes, and remaining concerns.
-- One trace line: `executors: main|builder×N|researcher×N; contract: none|<ref>; review: <points>|not run; wiki: <pre-check result>`.
+- One trace line: `executors: main|builder×N|researcher×N; contract: none|<ref>; review: <points>|not run; wiki: <Learn result>`.

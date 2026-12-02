@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-03). Amends [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) and [ADR 0005](0005-skill-independence-and-lean-coordination.md) where they describe wiki consultation and ingest loading. Amended (2026-11-27) alongside [ADR 0007](0007-default-subagent-model-routing.md): retired skills and files deleted from still-shipped skills are unified as `RETIRED_PATHS` ([installation flow](../domain/installation-flow.md#retired-skills)).
+Accepted (2026-11-03). Amends [ADR 0004](0004-serialized-post-review-wiki-ingestion.md) and [ADR 0005](0005-skill-independence-and-lean-coordination.md) where they describe wiki consultation and ingest loading. Amended (2026-11-27) alongside [ADR 0007](0007-default-subagent-model-routing.md): retired skills and files deleted from still-shipped skills are unified as `RETIRED_PATHS` ([installation flow](../domain/installation-flow.md#retired-skills)). Amended (2026-12-02) by [ADR 0009](0009-skill-free-wiki-reading.md): `wiki` no longer covers consultation; reading is a boot-policy rule and `SKILL.md` drops navigation.
 
 ## Context
 

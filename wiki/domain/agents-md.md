@@ -60,9 +60,9 @@ Project-local instruction files are **not** modified by `install.sh`. Users may 
 (`templates/AGENTS.md` / installed global block)
 
 - **Session Roles** — main session vs subagent; the `Session type: DELEGATED` control line.
-- **Working Defaults** — always-on discipline for every session, including checks and lean context.
+- **Working Defaults** — always-on discipline for every session, including checks, lean context, the Wiki gate, and skill-free wiki reading ([ADR 0009](../decisions/0009-skill-free-wiki-reading.md)).
 - **Skills** — when to load `build`, `review`, `spec-builder`, `orchestrate`, and `wiki`.
-- **Main Session** — Wiki gate → context → route (trivial, standard, needs alignment) → execute directly by default → review triggers → deliver → Learn (pre-check); dispatch guards that hold without `orchestrate`.
+- **Main Session** — context → route (trivial, standard, needs alignment) → execute directly by default → review triggers → Learn (pre-check) → deliver; dispatch guards that hold without `orchestrate`.
 - **Autonomy** — continue after plan approval and stop only for listed actions.
 - **Subagent Rules**, **Communication**, **Instruction Priority**. Without subagent support, the review step runs as a separate self-review pass and reports independent review as `not run`.
 

@@ -7,7 +7,7 @@
 
 Every line costs context: short bullets, clear headings, one topic per file. Keep only precise future-useful guidance; dense patterns, conventions, and examples are welcome. `index.md` is the required routing map: it links pages and child indexes as `.md` files, never folders, under the contract below.
 
-Do not restate trivial facts readily visible in source material. Preserve maps, rationale, and non-obvious relationships that materially reduce exploration. Link to sources rather than duplicate details.
+Apply the [workspace-is-memory principle](../SKILL.md#principle): link to sources rather than restate what the workspace shows quickly; preserve maps, rationale, and non-obvious relationships that materially reduce exploration.
 
 ### Index Entry Contract
 
@@ -23,7 +23,7 @@ Each entry: one physical bullet, exactly one `.md` link, 2–5 short retrieval k
 
 ## Setup
 
-Create `wiki/` only on an explicit setup or creation request, never during automatic consultation or evaluation. Create `wiki/index.md` first. Broad setup splits by context, not specialty: research the workspace first (delegated when broad), write the pages in one serialized stream, then have an independent review check consistency.
+Create `wiki/` only on an explicit setup or creation request, never during automatic reading or ingest evaluation. Create `wiki/index.md` first. Broad setup splits by context, not specialty: research the workspace first (delegated when broad), write the pages in one serialized stream, then have an independent review check consistency.
 
 ## Wiki Structure
 
@@ -38,6 +38,8 @@ Apply the Index Entry Contract to new indexes and new or changed entries. Editin
 Consider splitting when an index exceeds ~50 lines OR a topic group ~10 entries: move a coherent group to a subfolder; replace parent entries with its `index.md` link. Heuristics, not automatic reorganization; use judgment, stay shallow. New folders always need indexes regardless of size.
 
 ## Wiki Maintenance
+
+Before editing, read the index and every page on the same topic. These criteria govern self-initiated edits; on an explicit request the request decides, and you warn rather than refuse when the content fails them.
 
 - **Add:** only new, unambiguous, reusable, uncovered knowledge worth context/maintenance cost.
 - **Update:** materially clarify durable knowledge, complete useful rules, reduce misleading/stale guidance.

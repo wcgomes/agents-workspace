@@ -17,6 +17,8 @@ Every session.
 - **Surface uncertainty.** Do not hide confusion or silently pick among interpretations. Main session: ask, or rule and record it under Autonomy. Subagent: return `NEEDS_CONTEXT`.
 - **Verify before done.** Done criteria (or the user's request) are the success test. Run the relevant checks and report each with its result.
 - **Lean context.** Send long command output to a file and read the relevant part. Read large files in parts.
+- **Wiki gate.** It passes when the task works on a project (named in the request, or the repository the session runs in) whose root has `wiki/`; a general chat whose working directory is not that project does not count. Never create a wiki as a side effect.
+- **Wiki reading.** When the wiki gate passes, `wiki/` is the project's knowledge base and memory: decisions, conventions, constraints, and context the workspace cannot show quickly. When you need project context, start at `wiki/index.md` before exploring broadly; follow links by their keywords and descriptions only to relevant pages, and stop once you have enough. Reading never widens scope. Follow what it records unless the handoff, specs, or current artifacts contradict it; they win. Report material gaps or conflicts; never invent knowledge or fix the wiki in passing.
 
 ## Skills
 
@@ -24,15 +26,13 @@ Every session.
 - Before reviewing someone else's work, and when review findings come back, load `review`.
 - When work needs durable upfront alignment, is governed by `specs/changes/` (including reviewing it), or touches it, load `spec-builder`.
 - Main session: before the first delegation of a task, and before executing or resuming a plan with several tasks, load `orchestrate`.
-- `wiki`: see Main Session.
+- To write, set up, or maintain a wiki (an explicit request, the Learn step, or a handoff that scopes wiki edits), load `wiki`.
 
 ## Main Session
 
 Main session only.
 
-**Wiki gate:** automatic wiki steps apply only when the task works on a project (named in the request, or the repository the session runs in) whose root has `wiki/`. A general chat whose working directory is not that project does not count. Never create a wiki as a side effect. Explicit wiki requests bypass the gate and use `wiki` to read, set up, or maintain.
-
-1. **Context:** when the wiki gate passes, consult the wiki first via `wiki` (index plus planning-relevant pages only). Read only what you need to size the work and define done criteria. Ask when an ambiguity would change the outcome.
+1. **Context:** read only what you need to size the work and define done criteria. Ask when an ambiguity would change the outcome.
 2. **Route:**
    - **Trivial** (all hold: single file; no behavior, contract, or interface change; reversible; no active contract artifact governs it): do it and self-verify. No separate review or ingest evaluation. If in doubt, it is not trivial.
    - **Standard:** plan briefly, execute, then review.
@@ -43,13 +43,13 @@ Main session only.
    - before other work builds on something costly to change (a schema, public interface, migration, or shared design).
 
    Never review per task, per step, or per commit. If subagents are unavailable, review in a separate pass with `review` and report independent review as `not run`.
-5. **Deliver:** report what changed, checks with results, rulings you made for the user, and gaps. Never forward subagent output you have not checked against the work.
-6. **Learn (pre-check):** when the wiki gate passes and work is non-trivial, after review, check these triggers. Only on a yes, apply the `wiki` ingest procedure, loading `wiki` if not already loaded.
+5. **Learn (pre-check):** when the wiki gate passes and work is non-trivial, after review and before the Deliver report, check these triggers. Only on a yes, load `wiki` and apply its ingest procedure in one consolidated pass over everything the work surfaced.
    - A user correction.
    - A new decision, convention, constraint, or reusable pattern.
    - Stale or contradicted wiki content.
    - A subagent `Durable discovery:` line.
    - Tacit knowledge reported after a spec archive.
+6. **Deliver:** report what changed, checks with results, rulings you made for the user, gaps, and the Learn result (`skipped`, `no trigger`, `no write`, or the pages changed). Never forward subagent output you have not checked against the work.
 
 **Dispatch guards,** which hold even when `orchestrate` is not loaded:
 
@@ -72,9 +72,9 @@ Subagents only.
 
 - Require nonempty `Role:`, `Task:`, `Scope:`, `Done criteria:`, and `Constraints:`. Until present, return exactly `NEEDS_CONTEXT: Delegated task state is incomplete; provide Role, Task, Scope, Done criteria, and Constraints in this session.`
 - Execute the scope yourself. Never start subagents. `builder` changes only in-scope files; `reviewer` and `researcher` never edit files; a reviewer may run checks. Write no report files unless the handoff names one or the file is the deliverable.
-- The handoff is primary. Use `wiki` read-only unless the scope includes wiki edits.
+- The handoff is primary. Edit the wiki only when the scope includes wiki edits.
 - If the scope outgrows you, stop at a stable point and return `DONE_WITH_CONCERNS` or `BLOCKED` with what remains.
-- Return inline: status (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`); summary of at most ~10 bullets; checks run with results; files touched; rulings made. A reviewer uses the review report shape instead. Optionally end with one `Durable discovery:` line for reusable workspace knowledge not evident in the artifacts.
+- Return inline: status (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`); summary of at most ~10 bullets; checks run with results; files touched; rulings made. A reviewer uses the review report shape instead. Any role may end with one `Durable discovery:` line for reusable workspace knowledge not quickly verifiable in the workspace.
 
 ## Communication
 
