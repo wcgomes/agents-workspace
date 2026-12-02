@@ -29,18 +29,24 @@ Skills are loaded in three progressive stages:
 
 | Skill | Trigger | Function | Source |
 |---|---|---|---|
-| `orchestrate` | Planning or executing non-trivial delegated work | Analyze, define roles, match specialists, dispatch, strategic review, synthesize | `templates/skills/` |
+| `build` | Producing or changing a non-trivial deliverable, directly or as a `builder` | Read the plan, reproduce defects, verified steps, stable-point stops, report | `templates/skills/` |
+| `review` | Reviewing others' work, or resolving returned findings | Proven findings, severity, report; one file per lens in `references/lenses/`, loaded only when named; `references/resolution.md` for resolution and convergence | `templates/skills/` |
+| `orchestrate` | Main session before the first delegation of a task, or executing a multi-task plan | When and how to delegate, handoff format, model routing, executor per task, work ledger, integration, evidence, synthesis | `templates/skills/` |
 | `wiki` | Wiki consultation (subject to the Wiki gate), explicit wiki requests, post-review ingestion after a positive Learn (pre-check) | Read-only by default; `references/` hold ingest, maintenance, and layout rules ([ADR 0006](../decisions/0006-single-wiki-skill-and-retired-skills.md)) | `templates/skills/` |
 | `skill-builder` | Creating or improving skills | Authoring following agentskills.io spec | `templates/skills/` |
 | `spec-builder` | Work needs a durable outcome contract before execution | Specs, proposals, task plans for spec-driven development | `templates/skills/` |
 
 > **Note:** Platform built-in skills are not documented in this workspace — each platform may have its own integrated skills. The focus is on skills in `templates/skills/` (source code).
 
-The [Wiki gate](../../templates/AGENTS.md#coordinator-flow) limits automatic wiki steps to tasks associated with an identified project containing root-level `wiki/`; explicit wiki requests bypass it.
+The [Wiki gate](../../templates/AGENTS.md#main-session) limits automatic wiki steps to tasks associated with an identified project containing root-level `wiki/`; explicit wiki requests bypass it.
 
 ## Skill Independence
 
-Skills never reference other skills by name; only the boot policy composes them. Integration goes through generic handoff fields (`Contract ref:`) and checks the governing artifact declares itself (for specs, the `tasks.md` Readiness line). Rule text stays harness-, model-, and agent-name-agnostic; agent names appear only in illustrative team tables. Only the boot policy's subagent routing names model families. See [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md) and [ADR 0007](../decisions/0007-default-subagent-model-routing.md).
+Skills never reference other skills by name; only the boot policy, and agent profiles for the skill they preload, compose them. Integration goes through generic handoff fields (`Contract ref:`) and checks the governing artifact declares itself (for specs, the `tasks.md` Readiness line). Rule text stays harness- and model-agnostic; the only agent names are the three role profiles. Only `orchestrate`'s Routing section names model families. See [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0007](../decisions/0007-default-subagent-model-routing.md), and [ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md).
+
+## Agent profiles
+
+`templates/agents/` holds `builder`, `reviewer`, and `researcher`. Profiles carry only subagent-specific content (no nested delegation, read-only limits, return shape) and preload `build` or `review` where the host supports it; procedures stay in skills so the main session uses the same instructions. The installer renders each profile into the host's native format; see [installation flow](installation-flow.md#agent-profiles).
 
 ## Wiki versus Skill
 

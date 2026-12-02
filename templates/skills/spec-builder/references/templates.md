@@ -65,16 +65,22 @@ Include only applicable sections. Source specs use the same Requirement/Scenario
 
 ## 3. tasks.md
 
-Executable "how" for implementation handoffs: dependency order, `[P]` for parallelizable tasks, one path per task, checkpoint per phase. **Software:** write test → confirm failure → implement; checkpoint maps spec scenario to passing test.
+Executable "how" for implementation handoffs: dependency order, `[P]` for parallelizable tasks, paths per task, checkpoint per phase, and an executor per task: `main` when the task depends on the planning conversation or is small and localized; `builder` when it is self-contained and large (several phases, many files, long output). **Software:** write test → confirm failure → implement; checkpoint maps spec scenario to passing test.
 
 ```markdown
 # Tasks: <change-id>
 
 Readiness: `analyze` must pass before implementation; review runs `verify` against the persisted spec.
 
+## Global constraints
+- <project-wide requirement the spec implies for every task: version floor, naming rule, platform; one line each with exact values>
+
+## Interfaces
+- <task id> produces <exact signature, schema, or file> consumed by <task id>
+
 ## 1. <phase>
-- [ ] 1.1 <task> [P] (path: file.ext)
-- [ ] 1.2 <task> (path: file.ext)
+- [ ] 1.1 <task> [P] (path: file.ext) (executor: builder)
+- [ ] 1.2 <task> (path: file.ext) (executor: main)
 
 ## Checkpoint
 - [ ] verify <scenario from spec.md>
@@ -88,7 +94,7 @@ Readiness: `analyze` must pass before implementation; review runs `verify` again
 
 ## 4. design.md (conditional)
 
-Create only if a material decision cannot stay understandable/actionable as a short proposal decision + tasks without overload/substantial duplication. Evidence: needed alternatives/trade-offs, interacting multi-step flow, substantial migration/rollback/security/cross-component reasoning—not category alone. Non-normative; omit if short entries suffice. Guarantees stay in `spec.md`; omit valueless sections.
+Create only under the overflow rule. Non-normative; guarantees stay in `spec.md`; omit valueless sections.
 
 ```markdown
 # Design: <change-id>

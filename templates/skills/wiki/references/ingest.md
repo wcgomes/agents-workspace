@@ -4,7 +4,7 @@ This file owns the full ingest criteria. Enter it after review, before the final
 
 A **durable discovery** is a workspace-specific fact, decision, constraint, correction, or reusable pattern stable enough to improve future work. Durability alone does not qualify. It must add material net value after organization, upkeep cost, ambiguity, and duplication. Never add requested task artifacts or generic, low-value, ambiguous, redundant, transient, or already-captured information.
 
-Evaluate reviewed artifacts and outcomes, verification evidence, user corrections, and any executor `Durable discovery:` line:
+Evaluate reviewed artifacts and outcomes, verification evidence, user corrections, and any subagent `Durable discovery:` line:
 
 1. Would adding an uncaptured workspace-specific decision, convention, constraint, correction, or stable reusable pattern materially improve future decisions or actions?
 2. Would revising or removing existing content materially reduce staleness, ambiguity, noise, duplication, contradiction, or future context cost?
@@ -16,11 +16,9 @@ Any clear YES → conditional ingestion. All NO, uncertain, or marginal → no w
 - Qualifies: "Run the schema migration before seeding; the seed script fails silently otherwise." The ordering constraint is not visible in either script.
 - Does not qualify: "Tests run with `npm test`." It is already visible in the package manifest.
 
-Executors write to the wiki only when the handoff scopes it; optionally return one `Durable discovery: ...` line.
+Positive ingestion: consolidate all discoveries into **one serialized stream** owned by a single writer (the main session or one delegated builder); never use parallel writers. The writer deduplicates, decides add/update/remove edits, keeps navigation compliant under [maintenance.md](maintenance.md), and lints; it never alters original deliverables. A no-write return is valid if closer inspection finds no material net value. The main session reviews it before responding. On failed review or non-complete status, retry or correct within the same stream, at most three rounds; report unresolved work, never drop it.
 
-Positive ingestion: consolidate all discoveries into **one serialized stream** owned by a single wiki ingestion writer role; never use parallel writers. The writer deduplicates, decides add/update/remove edits, keeps navigation compliant under [maintenance.md](maintenance.md), and lints; it never alters original deliverables. A no-write return is valid if closer inspection finds no material net value. The coordinator reviews it before responding. On failed review or non-complete status, retry or correct within the same stream, bounded; report unresolved work, never drop it.
-
-Skip redundant ingestion if reviewed deliverables already capture the knowledge, navigation, and consistency correctly. Ingestion never replaces multi-role [Setup](maintenance.md#setup).
+Skip redundant ingestion if reviewed deliverables already capture the knowledge, navigation, and consistency correctly. Ingestion never replaces broad [Setup](maintenance.md#setup).
 
 **Wiki vs specs:** prescriptive contracts (specs: requirements, scenarios, acceptance) live outside the wiki. The wiki owns durable descriptive knowledge; skills own procedures. Link the contract, never copy or paraphrase it. On conflict the contract wins: delete or shrink wiki restatements, never sync a mirror.
 

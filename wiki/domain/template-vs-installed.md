@@ -14,6 +14,8 @@ If you treat `templates/AGENTS.md` as the live boot policy while working **in th
 |---|---|---|---|
 | **Skill template** | Skill source code | `templates/skills/<name>/SKILL.md` | Yes (git) |
 | **Installed skill** | Runtime copy | `~/.config/<tool>/skills/<name>/SKILL.md` | No |
+| **Agent profile template** | Profile source | `templates/agents/<name>.md` | Yes (git) |
+| **Installed agent profile** | Runtime copy, native format | Per-tool agent dir | No |
 | **AGENTS.md template** | Boot-policy source | `templates/AGENTS.md` | Yes (git) |
 | **Installed boot policy** | Live global instructions | Per-tool global file (marker block) | No |
 | **Distribution meta AGENTS.md** | Guidance for *this* repo only | Repo root `AGENTS.md` | Yes (git) |
@@ -50,7 +52,8 @@ Repo root `AGENTS.md` is **not** part of install. It stays in the distribution r
 3. **Source of truth for skill content**: `templates/skills/`.
 4. **Change consumer boot policy**: edit `templates/AGENTS.md` → remind user to re-run `./tools/install.sh`.
 5. **Add a skill**: create `templates/skills/<name>/SKILL.md` → remind user to run `install.sh`.
-6. **Working in agents-workspace**: follow root meta `AGENTS.md`; do not assume `templates/` is already "installed" into this session.
+6. **Change an agent profile**: edit `templates/agents/<name>.md`; per-tool fields live in the installer's `render_agent` → remind user to run `install.sh`.
+7. **Working in agents-workspace**: follow root meta `AGENTS.md`; do not assume `templates/` is already "installed" into this session.
 
 > **Important:** The agent **never** runs `install.sh` automatically. Only remind the user.
 

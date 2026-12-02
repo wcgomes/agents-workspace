@@ -23,7 +23,7 @@ Each entry: one physical bullet, exactly one `.md` link, 2–5 short retrieval k
 
 ## Setup
 
-Create `wiki/` only on an explicit setup or creation request, never during automatic consultation or evaluation. Create `wiki/index.md` and parent-linked indexes for every new content folder under Wiki Structure and the Index Entry Contract. Broad setup is multi-role coordinated work: workspace research and architecture analysis, technical writing, and review for consistency.
+Create `wiki/` only on an explicit setup or creation request, never during automatic consultation or evaluation. Create `wiki/index.md` first. Broad setup splits by context, not specialty: research the workspace first (delegated when broad), write the pages in one serialized stream, then have an independent review check consistency.
 
 ## Wiki Structure
 
@@ -53,7 +53,7 @@ When the wiki changes, check affected content and navigation for:
 - new-folder indexes and updated parent entries list local pages and immediate child indexes, never descendant page lists
 - new indexes and new or changed entries satisfy the Index Entry Contract
 - pages affected by the change are reachable from `wiki/index.md` directly or through folder indexes
-- indexes past the split heuristic (~50 lines, or a group over ~10 entries) that merit splitting or reorganization, not automatic changes
+- indexes past the split heuristic (flag only)
 - contradictory guidance across pages
 
 Fix introduced inconsistencies. Report inherited violations; repair or migrate unrelated content only when authorized.

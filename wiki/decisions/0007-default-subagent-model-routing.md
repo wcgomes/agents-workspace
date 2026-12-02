@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-27). Amends [ADR 0005](0005-skill-independence-and-lean-coordination.md)'s harness-agnostic bullet: the boot policy's routing section may name model families.
+Accepted (2026-11-27). Amends [ADR 0005](0005-skill-independence-and-lean-coordination.md)'s harness-agnostic bullet: the boot policy's routing section may name model families. Amended (2026-12-01) by [ADR 0008](0008-direct-execution-and-role-profiles.md): agent profiles carry no model or effort, so routing applies to every dispatch, and the Trivial fast path no longer dispatches. The tier table, selection, effort, overrides, and retry ladder moved to `orchestrate`'s Routing section, loaded before the first delegation; the boot policy keeps a one-line guard requiring explicit model and effort on every dispatch and the review floor, so the rule survives when the skill is not loaded.
 
 ## Context
 

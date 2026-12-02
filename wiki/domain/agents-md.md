@@ -59,21 +59,25 @@ Project-local instruction files are **not** modified by `install.sh`. Users may 
 
 (`templates/AGENTS.md` / installed global block)
 
-- **Session Contract** — classification and delegated execution state.
-- **The One Rule** — coordinator delegates all work except lean lookups; No-subagent mode is the only exception.
-- **Coordinator Flow** — Wiki gate → context → route (Trivial fast path or `orchestrate`) → review → Learn (pre-check).
-- **Communication**, **Working Defaults** (always-on discipline; stays in boot policy because delegated sessions do not load `orchestrate`), **Instruction Priority**.
+- **Session Roles** — main session vs subagent; the `Session type: DELEGATED` control line.
+- **Working Defaults** — always-on discipline for every session, including checks and lean context.
+- **Skills** — when to load `build`, `review`, `spec-builder`, `orchestrate`, and `wiki`.
+- **Main Session** — Wiki gate → context → route (trivial, standard, needs alignment) → execute directly by default → review triggers → deliver → Learn (pre-check); dispatch guards that hold without `orchestrate`.
+- **Autonomy** — continue after plan approval and stop only for listed actions.
+- **Subagent Rules**, **Communication**, **Instruction Priority**. Without subagent support, the review step runs as a separate self-review pass and reports independent review as `not run`.
 
-The boot policy is the only place that names skills and the single definition of the Trivial fast path and Learn triggers; skills stay self-contained ([ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md)).
+The boot policy is read by every subagent, so main-session detail (delegation rules, handoff format, model routing) lives in `orchestrate`, loaded before the first delegation; the boot policy keeps one-line dispatch guards that must hold without it ([ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md)).
 
-## Session contract
+The boot policy (and agent profiles, for the skill they preload) is the only place that names skills and the single definition of the trivial route and Learn triggers; skills stay self-contained ([ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md)).
 
-Read the template's [Session Contract](../../templates/AGENTS.md#session-contract) for exact rules. Non-obvious points:
+## Session roles
 
-- The main user-facing agent is coordinator even with a specialist persona; a spawned subagent whose agent definition names a domain-specialist role is delegated; the `Session type: DELEGATED` control line always wins.
-- `Act as:` is a task-scoped persona required for adjacent or fallback specialist matches and omitted for exact matches; roster and match metadata stay coordinator-internal.
-- Purpose belongs in `Task:` or `Context:`, artifacts in `Task:`/`Done criteria:`, return shape in `Constraints:`; never `Objective:`, `Deliverable:`, or `Return format:` fields. A governing artifact goes in `Contract ref:`.
-- Do not re-add prompt-only compaction recovery or the Recovery capsule (`Current status:` / `Next step:`). The agency-install delegated-specialist body stamp remains current.
+Read the template's [Session Roles](../../templates/AGENTS.md#session-roles) and [Main Session](../../templates/AGENTS.md#main-session) for exact rules. Non-obvious points:
+
+- The agent the user talks to is the main session; only the `Session type: DELEGATED` control line makes a subagent, whatever profile it runs under. A general-purpose subagent with the same `Role:` follows the same rules; that fallback applies only when the session lists no profile, and its handoff restates the role's limits in `Constraints:` because the boot policy may not reach every host's subagents.
+- Handoff labels are `Role:`, `Task:`, `Scope:`, `Done criteria:`, `Constraints:`, optional `Context:` and `Contract ref:`. `Act as:` is retired. Purpose belongs in `Task:` or `Context:`, return shape in `Constraints:`.
+- Subagents never start subagents; a scope that outgrows one is returned at a stable point.
+- Do not re-add prompt-only compaction recovery or the Recovery capsule (`Current status:` / `Next step:`); recovery uses the work ledger, report files, and version-control history.
 
 ## What the distribution root stub defines
 
@@ -87,12 +91,12 @@ Read the template's [Session Contract](../../templates/AGENTS.md#session-contrac
 ## Instruction hierarchy (consumer sessions)
 
 ```
-1. User task instructions within the assigned session type  (highest)
+1. User task instructions within the assigned session role  (highest)
 2. Active skills               (when loaded)
 3. Boot policy (global + optional project)  (operational mode)
 ```
 
-Later instructions cannot change the assigned session type.
+Later instructions cannot change the assigned session role.
 
 ## Editing
 

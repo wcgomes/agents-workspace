@@ -4,7 +4,7 @@
 
 ## Summary
 
-This repository is a **template distribution**. The installer installs **skills** and **boot policy** whose sources of truth are `templates/skills/` and `templates/AGENTS.md` (inside the published archive). It does **not** create a consumer `wiki/`.
+This repository is a **template distribution**. The installer installs **skills**, **agent profiles**, and **boot policy** whose sources of truth are `templates/skills/`, `templates/agents/`, and `templates/AGENTS.md` (inside the published archive). It does **not** create a consumer `wiki/`.
 
 ## Always from GitHub `main`
 
@@ -16,23 +16,29 @@ curl/install.sh or ./tools/install.sh
         │
         ▼
   templates/skills  ──►  global skill dirs per tool
+  templates/agents   ──►  global agent dirs per tool (native format)
   templates/AGENTS.md ──► global instruction files (marker-upsert)
-        │
-        ▼
-  (optional) download agency-agents + their install
 ```
 
 Even when run from a local clone, **local WIP is not installed**. For local testing, copy manually from `templates/`.
 
-## Agency-agent frontmatter normalization
+## Agent profiles
 
-In the `agency-agents` flow, the installer normalizes agent-file frontmatter before dest writes (Agency `install.sh` copies/moves, or the Grok fallback conversion). Only plain, single-line scalar `description` values are rewritten with explicit quotes. Already-quoted values, block scalars, quoted multiline values, flow collections, aliases, anchors, tags, and indented structures remain unchanged to avoid semantic changes. The normalization is idempotent. In the same phase, after successful description normalization and before dest writes, the installer upserts a marked delegated-specialist block on converted/source agency markdown (not installed dests): Antigravity convert tree (including frontmatter `SKILL.md`); OpenCode convert tree; Claude, Copilot, and Grok-fallback source tree (skip `SKILL.md`).
+`install_agents` renders each `templates/agents/<name>.md` (single-line `name:` and `description:` frontmatter, portable body) into the tool's native format. Profiles carry no model or effort; the boot policy sets both per dispatch.
 
-## Grok agency fallback
+| Tool | Destination | Host-enforced fields |
+|---|---|---|
+| Antigravity | `~/.gemini/config/agents/<name>.md` | `subagent: true` |
+| Claude Code | `~/.claude/agents/<name>.md` | `disallowedTools` (`Agent`; plus `Write, Edit, NotebookEdit` for `reviewer`/`researcher`); `skills` preloads `build` or `review` |
+| Codex | `${CODEX_HOME:-~/.codex}/agents/<name>.toml` | `name`, `description`, `developer_instructions` only; custom agents cannot set a sandbox |
+| Copilot | `~/.copilot/agents/<name>.agent.md` | `tools: ["read", "search"]` for `researcher` |
+| Grok Build | `${GROK_HOME:-~/.grok}/agents/<name>.md` | none documented; `name` and `description` only |
+| OpenCode | `~/.config/opencode/agents/<name>.md` | `mode: subagent`; `permissions` list (OpenCode 2 syntax; older versions may ignore it) denies `edit` for `reviewer`/`researcher` |
 
-If Agency exposes a grok target (`tools.json` key `grok` or `grok-build`, or `integrations/grok{,-build}`), use native Agency `install.sh` with that tool. Do not call Agency `convert.sh --tool grok` (absent on Agency main). Do not package agency agents as Grok skills.
-
-When no grok target exists, after those same helpers the installer converts Claude-native division `*.md` into `~/.grok/agents/`. Filename stem and frontmatter `name` stay the source name, with `/` and `:` replaced, because Grok looks up `spawn_subagent` as `{name}.md` and lists that same string. Example: `Frontend Developer` → `Frontend Developer.md` / `name: 'Frontend Developer'`. A previous kebab-case file for that name is removed when this run did not claim it. Keep quoted `description` and the body (including the delegated-specialist block). Drop Claude-only `color`/`emoji`/`vibe`. Body content after the first two `---` fences is preserved, including later `---` in the template. If the source basename differs from the dest stem, remove leftover `~/.grok/agents/<source-basename>.md` unless this run already claimed that dest. Unique-ify intra-run dest collisions as `<division>-<name>`.
+- **Ownership:** every rendered file carries the `agents-workspace:agent` marker. An existing destination without it is never overwritten; the installer warns and keeps it.
+- Codex bodies are TOML multi-line literal strings; a body containing `'''` is refused.
+- Logs go to stderr because callers capture the count from stdout.
+- Earlier installs of agency-agents are neither updated nor deleted; the README shows how to find them by the old `agents-workspace-specialist` marker.
 
 ## Installer entry points
 
@@ -43,13 +49,13 @@ curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/i
 # From a clone (still installs published main, not the working tree)
 ./tools/install.sh
 ./tools/install.sh --opencode
-./tools/install.sh --all --no-agency
+./tools/install.sh --all
 ./tools/install.sh --list
 ```
 
-## Known limitation
+## Interactive selector
 
-The interactive selector can abort when it renders an undetected or deselected tool: `install.sh` enables `set -u` but does not initialize the `C_DIM` color variable used for those rows. Documentation and testing should use an explicit tool flag such as `--opencode` instead of relying on the selector until this is fixed.
+Without tool flags in a terminal, `interactive_select` shows a menu and stores the choice in the global `SELECTED_TOOLS`; `main` copies it into its local `selected_tools`. All color variables, including `C_DIM`, are initialized in both color branches because the script runs with `set -u`.
 
 ## What is installed
 
@@ -58,13 +64,13 @@ The interactive selector can abort when it renders an undetected or deselected t
 | `templates/skills/*/` containing `SKILL.md` | Per-tool global skills dirs | Recursively copy skill contents, including resource subdirectories |
 | `templates/AGENTS.md` | Per-tool global instruction file | Marker-upsert (or dedicated Copilot file) |
 | Repo root `AGENTS.md` | — | Distribution-only meta — not for consumers |
-| agency-agents (optional) | Tool agent/skill paths | Via their `install.sh` when a native target exists; Codex uses Agency `--tool codex` (`~/.codex/agents/`); Grok fallback converts Agency markdown into `~/.grok/agents/` |
+| `templates/agents/*.md` | Per-tool global agent dirs | Rendered per tool by `render_agent`; never overwrites unmarked files ([agent profiles](#agent-profiles)) |
 
 The six `install_*_ours` functions in [`tools/install.sh`](../../tools/install.sh) use `cp -rf "$skill_dir"*`: they copy `SKILL.md` and resources such as `references/`, `scripts/`, and `assets/`, not just the entry file. The glob excludes top-level dotfiles; copying merges into existing destinations without removing obsolete files, except entries listed for [retired-skill cleanup](#retired-skills).
 
 ### Retired skills
 
-Every skill-installing target calls `remove_retired_paths` before copying. It processes one list in `tools/install.sh`, `RETIRED_PATHS` (currently `wiki-query` and `orchestrate/references/effort.md`), with entries relative to the target's skills dir: a dir entry is a retired skill, a file entry is a file deleted from a still-shipped skill.
+Every skill-installing target calls `remove_retired_paths` before copying. It processes one list in `tools/install.sh`, `RETIRED_PATHS` (currently `wiki-query`, `orchestrate/references/effort.md`, and the `orchestrate` references `team-templates.md`, `confirmation.md`, and `review-loop.md`), with entries relative to the target's skills dir: a dir entry is a retired skill, a file entry is a file deleted from a still-shipped skill.
 
 - Entries must be plain relative paths: no leading or trailing slash, no `.` or `..` segments; other shapes are skipped.
 - An entry is skipped if it is a symlink or any intermediate dir under the skills dir is a symlink.
@@ -94,7 +100,7 @@ The `install_*_ours` functions return their skill count on stdout, which callers
 | Claude Code | `~/.claude/CLAUDE.md` |
 | Codex | `${CODEX_HOME:-~/.codex}/AGENTS.md` |
 | Copilot | `~/.copilot/instructions/agents-workspace.instructions.md` |
-| Grok Build | `~/.grok/AGENTS.md` |
+| Grok Build | `${GROK_HOME:-~/.grok}/AGENTS.md` |
 | OpenCode | `~/.config/opencode/AGENTS.md` |
 
 Managed block markers: `<!-- agents-workspace:start -->` … `<!-- agents-workspace:end -->`.
@@ -105,14 +111,13 @@ Run the installer again. Removes [retired skills and skill files](#retired-skill
 
 **Preserved:** consumer `wiki/`, `.agents/skills/`, project-root instruction files, content **outside** managed markers in global instruction files.
 
-**Overwritten:** global skills under platform paths; managed marker block; Copilot dedicated instructions file; global agents from agency-agents when installed.
+**Overwritten:** global skills under platform paths; managed marker block; Copilot dedicated instructions file; agent profiles that carry the installer's marker.
 
 ## Consumer first-time checklist
 
-1. Run `install.sh` (skills + global boot policy).
-2. Optionally install agency-agents divisions.
-3. Create/maintain workspace `wiki/` on first real work.
-4. Work — skills load on demand from the global install; boot policy loads from the tool global file.
+1. Run `install.sh` (skills, agent profiles, global boot policy).
+2. Create/maintain workspace `wiki/` on first real work.
+3. Work — skills load on demand from the global install; boot policy loads from the tool global file.
 
 ## Local WIP (developers of this distribution)
 

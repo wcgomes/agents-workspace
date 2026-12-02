@@ -6,7 +6,7 @@
 ## Domain
 - [Template vs Installed](domain/template-vs-installed.md) — templates, installation, runtime — Distinguishes distribution sources from installed runtime artifacts.
 - [AGENTS Template vs Installed Policy](domain/agents-md.md) — agents, boot-policy, sessions — Explains instruction-file roles and delegated session semantics.
-- [Skill System](domain/skill-system.md) — skills, discovery, lifecycle — Describes skill structure, loading, and activation.
+- [Skill System](domain/skill-system.md) — skills, profiles, discovery, lifecycle — Describes skills, agent profiles, loading, and activation.
 - [Installation Flow](domain/installation-flow.md) — installer, distribution, platforms — Documents installer sources, destinations, and limitations.
 
 ## Conventions
@@ -21,3 +21,4 @@
 - [ADR 0005: Skill Independence and Lean Coordination](decisions/0005-skill-independence-and-lean-coordination.md) — skills, contract-ref, review, fast-path — Records skill decoupling, harness-agnostic rules, and lean coordination paths.
 - [ADR 0006: Single Wiki Skill and Retired Skills](decisions/0006-single-wiki-skill-and-retired-skills.md) — wiki, skills, installer, retired — Records merged wiki skill and installer retired-skill removal.
 - [ADR 0007: Default Subagent Model Routing](decisions/0007-default-subagent-model-routing.md) — routing, models, effort, boot-policy — Records default model tiers and effort rules in the boot policy.
+- [ADR 0008: Direct Execution and Role Profiles](decisions/0008-direct-execution-and-role-profiles.md) — delegation, profiles, build, review, agency — Records direct execution, three role profiles, shared skills, and agency removal.

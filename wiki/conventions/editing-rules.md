@@ -15,6 +15,7 @@ When the user asks to modify, update, fix, or create a skill, they mean the sour
 |---|---|---|
 | `templates/skills/<name>/SKILL.md` | **Yes** | Source of truth; remind `install.sh` |
 | `~/.config/opencode/skills/` (installed) | **Never** | Edit template + re-install |
+| `templates/agents/<name>.md` | **Yes** | Agent profile source; remind `install.sh` |
 | `templates/AGENTS.md` | **Yes, when requested** | Boot-policy template; remind re-run `install.sh` |
 | Repo root `AGENTS.md` | **Yes, when requested** | Meta for this distribution only; keep short |
 | Installed global boot-policy files | **Never** (managed block) | Edit template + re-install |
@@ -72,10 +73,11 @@ Do not treat `templates/AGENTS.md` as the live session policy while developing t
 
 ### Template authoring constraints
 
-- A skill never names another skill; only `templates/AGENTS.md` may. Add integration through generic handoff fields or artifact-declared checks.
-- Rules name no harness, model, or specific agent; agent names only in illustrative team tables.
-- Exception: `templates/AGENTS.md` `### Subagent routing` names default model families per coordinator family; review them when provider lineups change.
-- Rationale: [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0007](../decisions/0007-default-subagent-model-routing.md).
+- A skill never names another skill; only `templates/AGENTS.md` and agent profiles (for the skill they preload) may. Add integration through generic handoff fields or artifact-declared checks.
+- An agent profile holds only what exists because it is a subagent (tool limits, no nesting, return shape); procedures shared with the main session belong in skills. A new profile needs a different tool set, permission, return contract, isolation, or environment; profession or domain alone never qualifies ([ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md)).
+- Rules name no harness or model; the only agent names are the three role profiles.
+- Exception: `orchestrate`'s `## Routing` section names default model families per main-session model family; review them when provider lineups change. It is the only skill text that names models.
+- Rationale: [ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0007](../decisions/0007-default-subagent-model-routing.md), [ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md).
 
 ### Wiki — gated, serialized writes
 
@@ -95,6 +97,8 @@ When changing the distribution repository:
 
 - [ ] Template skill changed in `templates/skills/`? → Remind user to run `install.sh`
 - [ ] New skill under `templates/skills/`? → Remind user `install.sh` discovers via `templates/skills/*/SKILL.md`
+- [ ] Agent profile changed or added under `templates/agents/`? → Check `render_agent` per tool; remind user to run `install.sh`
+- [ ] File removed from a shipped skill, or a skill retired? → Add a `RETIRED_PATHS` entry
 - [ ] `templates/AGENTS.md` changed? → Notify re-run `install.sh` (global marker-upsert)
 - [ ] Root meta `AGENTS.md` changed? → Keep short; no consumer install impact
 - [ ] Wiki page added/removed? → Update `wiki/index.md`

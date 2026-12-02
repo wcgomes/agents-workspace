@@ -25,7 +25,9 @@
 ┌─────────────────────────────────────────────────────┐
 │  Global Installation                                │
 │  ├── skills/ (per tool)                             │
-│  │   ├── orchestrate/, wiki/, skill-builder/, ...   │
+│  │   ├── build/, review/, orchestrate/, wiki/, ...  │
+│  ├── agents/ (per tool): builder, reviewer,         │
+│  │   researcher in the tool's native format         │
 │  └── boot policy (per tool, marker-upsert)          │
 │      Gemini   ~/.gemini/GEMINI.md                   │
 │      Claude   ~/.claude/CLAUDE.md                   │
@@ -43,20 +45,21 @@
 │  ├── tools/install.sh                               │
 │  └── templates/                                     │
 │      ├── AGENTS.md          (boot-policy template)  │
-│      └── skills/            (skill source of truth) │
+│      ├── skills/            (skill source of truth) │
+│      └── agents/            (agent profile sources) │
 └─────────────────────────────────────────────────────┘
 ```
 
 ## Data flow (consumer session)
 
-1. **User** makes a request in a consumer workspace; the main agent is coordinator unless the initial task starts with `Session type: DELEGATED`.
-2. **Coordinator** applies the boot policy's [Coordinator Flow](../templates/AGENTS.md#coordinator-flow): when the Wiki gate applies, consults the wiki first via `wiki`, read-only (index plus planning-relevant pages), gathers lean context, and defines done criteria.
-3. **Route:** trivial work takes the boot policy's Trivial fast path (one direct handoff, no `orchestrate`, separate review, or ingest evaluation); everything else loads `orchestrate`, which assembles roles, matches session-listed specialists, and dispatches handoffs (carrying `Contract ref:` when an artifact such as a spec governs the task).
-4. **Executors** run the handed scope directly, self-verify, self-consult the wiki read-only when useful, and return bounded inline results; wiki edits require explicit scope.
-5. **Coordinator** gate-checks returns; independent fresh-context review runs only at strategic points.
-6. **Learn (pre-check):** for gated non-trivial work, five boot-policy triggers decide whether to apply the `wiki` ingest procedure (loading `wiki` if needed); a positive ingest evaluation opens one serialized writer stream, reviewed before final synthesis.
+1. **User** makes a request in a consumer workspace; the agent they talk to is the main session unless the initial task starts with `Session type: DELEGATED`.
+2. **Context:** when the Wiki gate applies, the main session consults the wiki first via `wiki` (index plus planning-relevant pages), reads only what it needs to size the work, and defines done criteria.
+3. **Route:** trivial work is done directly with self-verification; standard work is planned briefly and executed; work needing durable alignment goes through `spec-builder` with the user first.
+4. **Execute:** the main session works directly with `build` by default and delegates a self-contained scope only for large disposable context, parallel parts, or independent review, to the `builder`, `researcher`, or `reviewer` profile. Before the first delegation, and for multi-task plans, it loads `orchestrate` (delegation rules, handoff, model routing, work ledger).
+5. **Review:** checks run on every change; a fresh `reviewer` (with `review`) checks work once at delivery, and earlier only when a later fix would cost more than reviewing now, and the main session confirms findings before sending fixes to the scope's builder.
+6. **Deliver and learn:** the main session reports changes, checks, and rulings; for gated non-trivial work, five boot-policy triggers decide whether to apply the `wiki` ingest procedure through one serialized writer.
 
-Without subagent support, the same flow runs as labeled passes in the boot policy's No-subagent mode. Rationale: [ADR 0004](decisions/0004-serialized-post-review-wiki-ingestion.md), [ADR 0005](decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0006](decisions/0006-single-wiki-skill-and-retired-skills.md).
+Without subagent support, the main session does all work itself, reviews in a separate pass with `review`, and reports independent review as `not run`. Rationale: [ADR 0004](decisions/0004-serialized-post-review-wiki-ingestion.md), [ADR 0005](decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0006](decisions/0006-single-wiki-skill-and-retired-skills.md), [ADR 0008](decisions/0008-direct-execution-and-role-profiles.md).
 
 ## Component relationships
 
@@ -66,6 +69,8 @@ Without subagent support, the same flow runs as labeled passes in the boot polic
 | `templates/AGENTS.md` | Distribution `templates/` | Boot-policy template | Yes — source; remind re-install |
 | Installed boot policy | Per-tool global instruction file | Live boot policy | **No** managed block — re-run `install.sh` |
 | `templates/skills/` | Distribution | Versioned skill source | Yes — source of truth |
+| `templates/agents/` | Distribution | Agent profile source (`builder`, `reviewer`, `researcher`) | Yes — source of truth |
+| Installed agent profiles | Per-tool agent dirs | Runtime copies in native format | **No** — re-run `install.sh` |
 | Installed skills | `~/.config/opencode/skills/` (etc.) | Runtime artifacts | **No** — re-run `install.sh` |
 | `wiki/` | Each workspace (incl. this repo) | Local knowledge | Yes — gated ingestion or explicit request |
 | `.agents/skills/` | Consumer workspace | Agent-created local skills | Yes |
@@ -82,9 +87,9 @@ Skills load on demand, in three stages:
 
 | Platform | Skills Path | Agents Path |
 |---|---|---|
-| Antigravity | `~/.gemini/antigravity/skills/` | `~/.gemini/antigravity/skills/` (unified) |
+| Antigravity | `~/.gemini/antigravity/skills/` | `~/.gemini/config/agents/` |
 | Claude Code | `~/.claude/skills/` | `~/.claude/agents/` |
-| Codex | `~/.agents/skills/` | `~/.codex/agents/` |
+| Codex | `~/.agents/skills/` | `${CODEX_HOME:-~/.codex}/agents/` |
 | Copilot | `~/.copilot/skills/` | `~/.copilot/agents/` |
-| Grok Build | `${GROK_HOME:-~/.grok}/skills/` | `~/.grok/agents/` |
+| Grok Build | `${GROK_HOME:-~/.grok}/skills/` | `${GROK_HOME:-~/.grok}/agents/` |
 | OpenCode | `~/.config/opencode/skills/` | `~/.config/opencode/agents/` |

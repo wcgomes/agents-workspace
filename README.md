@@ -2,13 +2,13 @@
 
 # Agents Workspace
 
-**You ask. The right specialists deliver.**
+**You ask. Your assistant does the work, delegates what earns it, and checks the result.**
 
 [Quick Start](#quick-start) · [How it works](#how-it-works) · [Use cases](#one-workflow-different-domains) · [Installation](#installation-reference)
 
 </div>
 
-Describe the outcome. Agents Workspace guides your AI assistant to coordinate specialists across research, design, marketing, data analysis, writing, software, and engineering, then bring their work together into a clear, reviewed result.
+Describe the outcome. Agents Workspace guides your AI assistant through research, design, writing, data analysis, software, and engineering work: it does most of the work itself, hands large or parallel parts to a few role-based subagents, and has a fresh reviewer check the result.
 
 It distributes reusable skills and instructions, not a separate runtime. Your AI tool supplies the models, tools, and subagent execution; the policy [routes each subagent's model and effort](#model-routing) by task type.
 
@@ -16,13 +16,13 @@ It distributes reusable skills and instructions, not a separate runtime. Your AI
 
 You need a [target tool](#installer-targets), Bash, `curl`, and `unzip`.
 
-> **Global install:** skills, specialist agents, and the shared instruction policy (boot policy) go into the selected tools' global configuration, affecting other projects too. The installer downloads current GitHub `main` archives, **even from a local checkout**; it does not install local edits. Review [the script](tools/install.sh) first; remote content can change.
+> **Global install:** skills, three agent profiles, and the shared instruction policy (boot policy) go into the selected tools' global configuration, affecting other projects too. The installer downloads current GitHub `main` archives, **even from a local checkout**; it does not install local edits. Review [the script](tools/install.sh) first; remote content can change.
 
 ```bash
 curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/install.sh | bash
 ```
 
-This command targets all detected tools and includes [The Agency's specialist catalog](https://github.com/msitarzewski/agency-agents) by default. [Installer options](#installer-options) let you select tools, limit divisions, or keep your own compatible agents with `--no-agency`.
+This command targets all detected tools. [Installer options](#installer-options) let you select tools. Agent files you created yourself are never overwritten.
 
 Open a new session with your tool's main assistant and ask for an outcome:
 
@@ -32,22 +32,32 @@ You do not need a wiki or a spec to start.
 
 ## How it works
 
-1. **Your main assistant coordinates.** It clarifies the outcome and chooses the smallest sufficient team from available specialists. A focused task can use one specialist.
-2. **Specialists get focused assignments.** Each has a clear scope, success criteria, and constraints. Only independent work runs in parallel; dependent work stays ordered.
-3. **Work is checked.** Specialists self-verify. Independent fresh-context review runs at strategic points, such as final delivery, integration, or risky work—not after every handoff.
-4. **You get one answer.** The coordinator combines results and reports completed work, checks run, limitations, and blockers.
+1. **Your main assistant does the work.** It clarifies the outcome, plans, and executes directly by default. Larger or riskier work starts with a spec you approve.
+2. **It delegates only what earns a fresh context:** broad research, a self-contained part too large to carry, or parts that can run in parallel. Each subagent owns its whole part and returns a short summary.
+3. **Work is checked.** Checks run on every change. A fresh reviewer, who never saw how the work was done, checks it once at delivery, and earlier only when fixing a mistake later would cost more than reviewing now, such as before an irreversible action or before other work builds on a schema or public interface.
+4. **You decide what matters.** After you approve a plan, the assistant continues without check-ins, records the choices it made for you, and stops only for irreversible, security-sensitive, or outward-facing actions.
+
+### Agent profiles
+
+| Profile | Role |
+|---|---|
+| `builder` | Owns one self-contained scope end to end: implementation, tests, docs |
+| `reviewer` | Checks someone else's work with a fresh context; read-only except running checks |
+| `researcher` | Answers factual questions read-only, with citations and no recommendations |
+
+Profiles are defined by tools, permissions, and return shape, not by profession. Domain know-how lives in skills that the main assistant and subagents share. See [ADR 0008](wiki/decisions/0008-direct-execution-and-role-profiles.md).
 
 ## Checks, not just claims
 
-- **Scale checks to risk.** When safe and proportionate, specialists run or observe the deliverable in use. Writing tests is not evidence that they ran.
+- **Scale checks to risk.** When safe and proportionate, the assistant or a reviewer runs or observes the deliverable in use. Writing tests is not evidence that they ran.
 - **Keep the work complete.** Less work never means dropping a requirement or safety control. Missing required verification blocks the affected conclusion or action; gaps stay visible.
-- **Get approval when needed.** The coordinator checks with you before destructive work, work with unclear scope, publishing, or unusually costly work.
+- **Get approval when needed.** The assistant asks before work with unclear scope or unusual cost, and stops for destructive, security-sensitive, or outward-facing actions such as publishing or merging.
 
 ## Context and token use
 
-The workflow loads relevant context, keeps handoffs compact, and reuses suitable resources and still-valid evidence. Affected checks repeat after changes. The aim is the smallest complete solution, not merely a shorter answer.
+Each subagent starts with a fresh context and has to re-read what it needs, so the workflow delegates only when that pays off: large disposable context, parallel parts, or independent review. Long command output goes to files, handoffs pass paths instead of pasted content, and still-valid evidence is reused.
 
-Coordination and review also cost time and tokens. Total cost varies with the task, models, and host tool; savings are not guaranteed.
+Review and delegation still cost time and tokens. Total cost varies with the task, models, and host tool; savings are not guaranteed.
 
 ## One workflow, different domains
 
@@ -63,7 +73,7 @@ Illustrative requests, not completed case studies:
 
 ## Model routing
 
-The [boot policy](templates/AGENTS.md#subagent-routing) sets model and effort on every subagent dispatch. Work maps to light, standard, or deep tiers in the coordinator's model family, with medium effort by default:
+The [orchestration skill](templates/skills/orchestrate/SKILL.md#routing) sets model and effort on every subagent dispatch, and the boot policy requires it even when that skill is not loaded; agent profiles carry none. Work maps to light, standard, or deep tiers in the main assistant's model family, with medium effort by default:
 
 | Family | Light | Standard | Deep |
 |---|---|---|---|
@@ -71,9 +81,9 @@ The [boot policy](templates/AGENTS.md#subagent-routing) sets model and effort on
 | OpenAI | Luna | Terra | Sol |
 | Gemini | Hydrogen | Neon | Carbon |
 
-Other families keep the current model. The coordinator's own model never changes. Tiers above deep and fast/pro variants are used only when you ask; a `## Model routing` section in your instruction file counts as asking.
+Other families keep the current model. The main assistant's own model never changes. Tiers above deep and fast/pro variants are used only when you ask; a `## Model routing` section in your instruction file counts as asking.
 
-To override, tell the coordinator in chat, or add a `## Model routing` section to the project's instruction file (e.g., `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) or to your global instruction file outside the managed block; the project section wins:
+To override, tell the assistant in chat, or add a `## Model routing` section to the project's instruction file (e.g., `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) or to your global instruction file outside the managed block; the project section wins:
 
 ```markdown
 ## Model routing
@@ -82,11 +92,11 @@ To override, tell the coordinator in chat, or add a `## Model routing` section t
 - light: Sonnet
 ```
 
-Chat instructions win over this section; anything it omits uses the defaults. The coordinator offers once to record a lasting chat override there. For Copilot, keep overrides out of its dedicated instructions file, which reinstalling replaces in full.
+Chat instructions win over this section; anything it omits uses the defaults. The assistant offers once to record a lasting chat override there. For Copilot, keep overrides out of its dedicated instructions file, which reinstalling replaces in full.
 
 ## Installation reference
 
-Reinstalling updates the shared policy, may overwrite matching skill and agent files, and removes retired skill paths listed in the installer. Instructions outside that policy are preserved, except in Copilot’s dedicated instructions file, which is replaced in full.
+Reinstalling updates the shared policy, overwrites matching skill files and the agent profiles it installed, and removes retired skill paths listed in the installer. Instructions outside that policy are preserved, except in Copilot’s dedicated instructions file, which is replaced in full.
 
 ### Installer options
 
@@ -94,40 +104,51 @@ Reinstalling updates the shared policy, may overwrite matching skill and agent f
 |---|---|
 | `--claude`, `--codex`, `--copilot`, `--grok`, `--opencode` | Select target tools. |
 | `--all` | Select all detected tools; the noninteractive default. |
-| `--no-agency` | Skip Agency; use your own specialist catalog. |
-| `--division <list>` | Limit Agency to comma-separated divisions. |
 | `--list` | Download and list skills without installing. |
 | `--help`, `-h` | Show help without downloading archives. |
 
-For example, select OpenCode and two divisions:
+For example, select OpenCode only:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/install.sh | bash -s -- --opencode --division engineering,security
+curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/install.sh | bash -s -- --opencode
 ```
 
-An interactive terminal run without flags offers a selection menu; explicit tool flags or `--all` bypass it. Antigravity uses `--all` detection; there is no dedicated flag. Division names follow [Agency's current catalog](https://github.com/msitarzewski/agency-agents).
+An interactive terminal run without flags offers a selection menu; explicit tool flags or `--all` bypass it. Antigravity uses `--all` detection; there is no dedicated flag. The obsolete `--no-agency` and `--division` flags are accepted and ignored.
 
 ### Installer targets
 
 These are installer destinations, not an end-to-end compatibility guarantee.
 
-| Tool | Skills | Boot policy |
-|---|---|---|
-| Antigravity | `~/.gemini/antigravity/skills/` | `~/.gemini/GEMINI.md` |
-| Claude Code | `~/.claude/skills/` | `~/.claude/CLAUDE.md` |
-| Codex | `~/.agents/skills/` | `~/.codex/AGENTS.md` |
-| Copilot | `~/.copilot/skills/` | `~/.copilot/instructions/agents-workspace.instructions.md` |
-| Grok Build | `~/.grok/skills/` | `~/.grok/AGENTS.md` |
-| OpenCode | `~/.config/opencode/skills/` | `~/.config/opencode/AGENTS.md` |
+| Tool | Skills | Agent profiles | Boot policy |
+|---|---|---|---|
+| Antigravity | `~/.gemini/antigravity/skills/` | `~/.gemini/config/agents/<name>.md` | `~/.gemini/GEMINI.md` |
+| Claude Code | `~/.claude/skills/` | `~/.claude/agents/<name>.md` | `~/.claude/CLAUDE.md` |
+| Codex | `~/.agents/skills/` | `~/.codex/agents/<name>.toml` | `~/.codex/AGENTS.md` |
+| Copilot | `~/.copilot/skills/` | `~/.copilot/agents/<name>.agent.md` | `~/.copilot/instructions/agents-workspace.instructions.md` |
+| Grok Build | `~/.grok/skills/` | `~/.grok/agents/<name>.md` | `~/.grok/AGENTS.md` |
+| OpenCode | `~/.config/opencode/skills/` | `~/.config/opencode/agents/<name>.md` | `~/.config/opencode/AGENTS.md` |
 
-`$GROK_HOME` overrides Grok's base directory; `$CODEX_HOME` overrides Codex's boot-policy directory, not its skills path. Agent destinations and conversions follow [this installer](tools/install.sh) and [Agency's installer](https://github.com/msitarzewski/agency-agents/blob/main/scripts/install.sh); upstream details can change.
+`$GROK_HOME` overrides Grok's base directory; `$CODEX_HOME` overrides Codex's boot-policy and agent directories, not its skills path.
+
+Host limits: Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list (older versions may ignore it); Copilot limits `researcher` to read and search tools. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
+
+### Upgrading from agency-agents
+
+Earlier versions installed The Agency's specialist catalog. Reinstalling no longer adds or updates it and does not delete it. To remove those agents, delete the files that carry the `agents-workspace-specialist` marker, after reviewing the list, for example:
+
+```bash
+grep -rl "agents-workspace-specialist:start" ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents ~/.grok/agents ~/.gemini/config/skills 2>/dev/null
+```
+
+Codex copies (`~/.codex/agents/*.toml`) carry no marker; remove them by name if you want them gone.
 
 ### Using local edits
 
-To use checkout edits instead of remote `main`, copy the [skill sources](templates/skills/) to your tool's skills directory above. Merge the managed block from [the boot-policy template](templates/AGENTS.md) into its instruction file, preserving unrelated content; append it if no block exists. Adapt to the host's file format. This does not install specialist agents.
+To use checkout edits instead of remote `main`, copy the [skill sources](templates/skills/) to your tool's skills directory above. Merge the managed block from [the boot-policy template](templates/AGENTS.md) into its instruction file, preserving unrelated content; append it if no block exists. Adapt to the host's file format. Agent profiles in [templates/agents](templates/agents/) need your tool's agent format; see the installer's `render_agent`.
 
 ## Further reading
 
-- [Boot policy](templates/AGENTS.md): delegation boundaries, subagent model routing, and the short path for trivial work.
-- [Orchestration](templates/skills/orchestrate/SKILL.md): coordination, approval, and evidence; [review loop](templates/skills/orchestrate/references/review-loop.md): finding resolution and convergence.
+- [Boot policy](templates/AGENTS.md): session roles, working defaults, the main session's routes and review points, dispatch guards, and autonomy.
+- [Build](templates/skills/build/SKILL.md) and [review](templates/skills/review/SKILL.md): the procedures the main assistant and subagents share; [finding resolution](templates/skills/review/references/resolution.md).
+- [Orchestration](templates/skills/orchestrate/SKILL.md): when and how to delegate, handoffs, model routing, multi-task plans, the work ledger, and evidence.
 - [Skill builder](templates/skills/skill-builder/SKILL.md): authoring reusable skills. [Contributor guidance](AGENTS.md): maintaining this distribution rather than installed copies.

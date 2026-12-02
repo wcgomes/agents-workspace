@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-07-20)
+Accepted (2026-07-20). Amended (2026-12-01) by [ADR 0008](0008-direct-execution-and-role-profiles.md): the main session now executes standard work without `orchestrate`, so the evidence rule also lives in the boot policy's Working Defaults and the `build` and `review` skills; `orchestrate` keeps evidence states for multi-task plans.
 
 ## Context
 

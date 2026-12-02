@@ -9,15 +9,15 @@ Consultation → post-review ingest evaluation → conditional ingestion → set
 
 ## Write Permission
 
-Read-only by default: never create, edit, reorganize, or ingest. Edits are allowed only on an explicit wiki request, the coordinator's post-review Learn step, or a delegated handoff whose scope includes the wiki; otherwise executors at most return one `Durable discovery:` line. Consultation does not replace post-task ingest evaluation.
+Read-only by default: never create, edit, reorganize, or ingest. Edits are allowed only on an explicit wiki request, the main session's post-review Learn step, or a delegated handoff whose scope includes the wiki; otherwise subagents at most return one `Durable discovery:` line. Consultation does not replace post-task ingest evaluation.
 
 Before any ingest evaluation, read and apply [references/ingest.md](references/ingest.md) in full; its HARD-GATE makes evaluation mandatory once entered. Before any wiki edit, apply [references/maintenance.md](references/maintenance.md).
 
 ## Boundaries
 
 - Explicit requests need no gate. Use the identified project or explicit target; clarify if needed.
-- Coordinators consult the wiki first, before other lean lookups: the index plus only planning-relevant pages. Pass task-critical context in handoffs.
-- Executors consult for execution detail. The handoff stays primary; consultation never expands scope or authorizes edits.
+- The main session consults the wiki first, before other lookups: the index plus only planning-relevant pages. Pass task-critical context in handoffs.
+- Subagents consult for execution detail. The handoff stays primary; consultation never expands scope or authorizes edits.
 - The wiki is descriptive. It never overrides the handoff, applicable specs, or current source artifacts. Surface conflicts; never silently prefer the wiki.
 
 ## Navigation
