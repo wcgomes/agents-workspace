@@ -132,29 +132,48 @@ These are installer destinations, not an end-to-end compatibility guarantee.
 
 Host limits: Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list (older versions may ignore it); Copilot limits `researcher` to read and search tools. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
 
-### Upgrading from agency-agents
+### Removing everything
 
-Earlier versions installed The Agency's specialist catalog. Reinstalling no longer adds or updates it and does not delete it. For a clean environment, run these steps in order. Steps 1 and 2 delete files permanently; review what they match first.
+This example removes what agents-workspace installs in every tool: its skills, its agent profiles, agents left by earlier Agency installs, and the managed boot-policy block. Your own skills, agents, and instructions outside the managed block stay; an instruction file left empty is deleted. It deletes files permanently, so review it before running.
 
-1. List the old Agency agents (files carrying the `agents-workspace-specialist` marker), then delete them:
+```bash
+#!/usr/bin/env bash
+# Remove everything agents-workspace installed. Your own skills, agents,
+# and instructions outside the managed block are kept.
+set -u
+GROK="${GROK_HOME:-$HOME/.grok}"
+CODEX="${CODEX_HOME:-$HOME/.codex}"
 
-   ```bash
-   grep -rl "agents-workspace-specialist:start" ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents ~/.grok/agents ~/.gemini/config/skills 2>/dev/null
-   ```
+# 1. Skills shipped by this project (other skills are kept).
+for d in ~/.claude/skills ~/.agents/skills ~/.copilot/skills ~/.gemini/antigravity/skills "$GROK/skills" ~/.config/opencode/skills; do
+  for s in build review orchestrate spec-builder wiki skill-builder wiki-query; do
+    rm -rf "${d:?}/$s"
+  done
+done
 
-   ```bash
-   grep -rl "agents-workspace-specialist:start" ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents ~/.grok/agents ~/.gemini/config/skills 2>/dev/null | xargs -I{} rm -- "{}"
-   ```
+# 2. Agent profiles from this installer and agents from earlier Agency
+#    installs, found by their markers. Antigravity Agency agents are skill
+#    folders, so their folder goes too.
+grep -rlE "agents-workspace:agent|agents-workspace-specialist:start" \
+  ~/.claude/agents ~/.copilot/agents ~/.github/agents ~/.config/opencode/agents \
+  "$GROK/agents" "$CODEX/agents" ~/.gemini/config/agents ~/.gemini/config/skills 2>/dev/null |
+while IFS= read -r f; do
+  if [ "$(basename "$f")" = "SKILL.md" ]; then rm -rf -- "$(dirname "$f")"; else rm -f -- "$f"; fi
+done
 
-   Codex copies (`~/.codex/agents/*.toml`) carry no marker; remove them by name.
+# 3. Boot policy: remove only the managed block; the rest of each file stays.
+#    A file left with nothing but blank lines is deleted.
+for f in ~/.claude/CLAUDE.md "$CODEX/AGENTS.md" "$GROK/AGENTS.md" ~/.config/opencode/AGENTS.md ~/.gemini/GEMINI.md; do
+  [ -f "$f" ] || continue
+  awk '/<!-- agents-workspace:start -->/{skip=1} !skip{print} /<!-- agents-workspace:end -->/{skip=0}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  grep -q '[^[:space:]]' "$f" || rm -f "$f"
+done
+rm -f ~/.copilot/instructions/agents-workspace.instructions.md
+```
 
-2. Remove only this project's skills, so no file from an older version lingers (the installer copies over existing folders and removes only the paths it lists as retired). Other skills stay untouched:
+Codex copies of earlier Agency agents (`~/.codex/agents/*.toml`) carry no marker; remove them by name.
 
-   ```bash
-   for d in ~/.claude/skills ~/.agents/skills ~/.copilot/skills ~/.gemini/antigravity/skills "${GROK_HOME:-$HOME/.grok}/skills" ~/.config/opencode/skills; do for s in build review orchestrate spec-builder wiki skill-builder wiki-query; do rm -rf "$d/$s"; done; done
-   ```
-
-3. Reinstall with the [Quick Start](#quick-start) command.
+To upgrade cleanly from an earlier version, including one with The Agency's catalog, run this script and then the [Quick Start](#quick-start) command. Reinstalling alone never deletes old Agency agents and leaves files removed from skills in place unless the installer lists them as retired.
 
 ### Using local edits
 
