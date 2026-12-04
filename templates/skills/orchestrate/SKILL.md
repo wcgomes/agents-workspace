@@ -15,9 +15,9 @@ description: "Use in the main session before the first delegation of a task (to 
 
 ## When to delegate
 
-Delegate only under the boot policy's delegation criteria (Execute directly by default). Keep in the main session work that depends on this conversation, needs back-and-forth with the user, takes a few tool calls, or leaves the user waiting on a quick turn. Compare total cost (context, coordination, execution, verification, rework), not one step's cost.
+Delegate only under the boot policy's delegation criteria (Execute directly by default). Keep in the main session work that depends on this conversation, needs back-and-forth with the user, has phases that lean on this conversation's context (a change you plan, implement, and test here), takes a few tool calls, or leaves the user waiting on a quick turn. Compare total cost (context, coordination, execution, verification, rework), not one step's cost. The main gain is a focused main context: reading, investigation, and long output kept out of it keep your planning and integration precise and compaction rare.
 
-**Cost:** a [Routing](#routing) tier that maps, after overrides, to a cheaper model than yours adds weight to delegating work that already meets a criterion; it is never a reason alone, and counts only when the host can set the subagent's model.
+**Cost:** a [Routing](#routing) tier that maps, after overrides, to a cheaper model than yours adds weight to delegating work that already meets a criterion; it is never a reason alone, and counts only when the host can set the subagent's model. A tier that maps to your own or a stronger model adds no weight either way: a criterion that applies still justifies the dispatch at that tier, deep included.
 
 | Situation | Executor |
 |---|---|
@@ -25,6 +25,7 @@ Delegate only under the boot policy's delegation criteria (Execute directly by d
 | Run a long suite and triage many failures, returning the failing tests with cited error output | `researcher`, light |
 | Rename across many files once the decision is made, reading and editing each one | `builder`, light |
 | Implement a settled design across many files, with long check output | `builder`, standard |
+| Investigate an unknown-cause bug that spans several components, returning the cause with cited evidence | `researcher`, deep (`builder` told not to fix, if it must add temporary instrumentation) |
 | Fix a bug just diagnosed in this conversation | main |
 | Edit a few files already read | main |
 | Make a design decision with the user | main |
@@ -32,6 +33,7 @@ Delegate only under the boot policy's delegation criteria (Execute directly by d
 ### Splitting
 
 - **Split by context, not specialty.** One agent owns a part end to end (implementation, tests, docs) and returns a short summary. A cheaper tier takes a whole self-contained part, never writing the tests or docs for work another agent does. Steps that wait on each other's results stay with one agent; cut only at a stable point (checks pass, part done, committed).
+- **Parallel parts take settled designs.** Each action carries implicit decisions, and parallel agents deciding open questions build parts that conflict. Parallel parts share no open decisions; a part with an open deep decision runs with no other part in flight, and parts that depend on that decision start once it is settled.
 - **One subagent, one scope.** A new scope gets a new subagent. Fix rounds for a scope go back to its builder; if the host cannot continue it, a new builder gets the original handoff, the open findings, and the report file, if any.
 - **Outgrown work.** If work you are doing outgrows its estimate, stop at a stable point, record progress, and delegate the rest.
 
@@ -91,15 +93,15 @@ Profiles carry no model or effort. Never change your own model. If the tool cann
 | Tier | Use for |
 |---|---|
 | light | search/locate, read and summarize, extraction, running tests and triaging logs, already-specified mechanical edits |
-| standard | default: implementation, writing tests, review, debugging |
-| deep | design decisions with a high, hard-to-reverse cost of error: public contract, data migration, security design, concurrency design |
+| standard | default: implementation, writing tests, review, other debugging |
+| deep | design decisions with a high, hard-to-reverse cost of error: public contract, data migration, security design, concurrency design; investigating a bug whose cause is unknown and spans several components (the fix, once the cause is known, is classified on its own) |
 
 Models (light / standard / deep) by the main session's family: Claude → Haiku / Sonnet / Opus; OpenAI → Luna / Terra / Sol; Gemini → Hydrogen / Neon / Carbon; other → keep current. Unless the user asks, no provider switch, tier above deep, or fast/pro variant.
 
-- **Selection:** when in doubt, standard. Light only when done criteria are mechanically verifiable and no implementation decisions remain. Deep only when the task meets a deep criterion (name it in the handoff), on escalation, when the user asks, or to review deep work.
+- **Selection:** when in doubt, standard. Light only when done criteria are mechanically verifiable and no implementation decisions remain. Weigh cost per completed task, not per call: a cheaper tier that likely needs a retry is not cheaper. Deep only when the task meets a deep criterion (name it in the handoff), on escalation, when the user asks, or to review deep work.
 - **Effort:** `medium` by default; `low` for search/locate only; `high` for reviews and for hard or high-impact implementation whose design is already decided (shared libs, cross-app changes, critical flows), with the reason in the handoff.
 - **Overrides:** user in chat > a `## Model routing` section in the project's or user's instruction file, outside the managed block (counts as the user asking; project wins) > these defaults; unspecified parts fall back. Offer once to record a lasting chat override there.
-- **Retry** on failure or `BLOCKED`: if the handoff lacked context, fix it and retry on the same model and effort. Otherwise raise effort (max `high`) if it was close; move up one tier if it misread or effort is already `high` (at deep, raise effort). At deep with `high`, stop and report `BLOCKED`. If the next step would map to your own model, take the work back unless context or parallelism still justifies the subagent.
+- **Retry** on failure or `BLOCKED`: if the handoff lacked context, fix it and retry on the same model and effort. Otherwise raise effort (max `high`) if it was close; move up one tier if it misread or effort is already `high` (at deep, raise effort). At deep with `high`, stop and report `BLOCKED`. If the next step would map to your own model, take the work back unless a boot-policy delegation criterion still applies; independent review always does.
 - **Review** at the work's routing tier or above, never light; work the main session did is classified like a dispatch, standard unless it meets a deep criterion.
 
 ## Plans with several tasks

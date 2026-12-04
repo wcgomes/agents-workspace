@@ -8,7 +8,7 @@
 
 </div>
 
-Describe the outcome. Agents Workspace guides your AI assistant through research, design, writing, data analysis, software, and engineering work: it does most of the work itself, hands large or parallel parts to a few role-based subagents, and has a fresh reviewer check the result.
+Describe the outcome. Agents Workspace guides your AI assistant through research, design, writing, data analysis, software, and engineering work: it does most of the work itself with a focused context, hands noisy research and large self-contained parts to subagents, and has a fresh reviewer check the result.
 
 It distributes reusable skills and instructions, not a separate runtime. Your AI tool supplies the models, tools, and subagent execution; the policy [routes each subagent's model and effort](#model-routing) by task type.
 
@@ -33,7 +33,7 @@ You do not need a wiki or a spec to start.
 ## How it works
 
 1. **Your main assistant does the work.** It clarifies the outcome, plans, and executes directly by default. Larger or riskier work starts with a spec you approve.
-2. **It delegates only what earns a fresh context:** broad research, a self-contained part too large to carry, parts that can run in parallel, or independent review. When work qualifies and a cheaper model can do it, that adds weight; in a spec's plan, each delegated task names its tier. Each subagent owns its whole part and returns a short summary.
+2. **It keeps its own context focused.** It delegates only what earns a fresh context: broad research or investigation, a self-contained part too large to carry, parts with a settled design that can run in parallel, and independent review. Each subagent owns its whole part and returns a short summary, so the main assistant plans and integrates with a clean context.
 3. **Work is checked.** Checks run on every change. Fresh reviewers, who never saw how the work was done, check it once at delivery, and earlier only when fixing a mistake later would cost more than reviewing now, such as before an irreversible action or before other work builds on a schema or public interface.
 4. **You decide what matters.** After you approve a plan, the assistant continues without check-ins, records the choices it made for you, and stops only for irreversible, security-sensitive, or outward-facing actions.
 
@@ -53,11 +53,19 @@ Profiles are defined by tools, permissions, and return shape, not by profession.
 - **Keep the work complete.** Less work never means dropping a requirement or safety control. Missing required verification blocks the affected conclusion or action; gaps stay visible.
 - **Get approval when needed.** The assistant asks before work with unclear scope or unusual cost, and stops for destructive, security-sensitive, or outward-facing actions such as publishing or merging.
 
-## Context and token use
+## Why this design
 
-Each subagent starts with a fresh context and has to re-read what it needs, so the workflow delegates only when that pays off: large disposable context, parallel parts, or independent review, with a cheaper model as added weight. Long command output goes to files, handoffs pass paths instead of pasted content, and still-valid evidence is reused.
+| | What it does | Why |
+|---|---|---|
+| 🎯 | **One focused main assistant** | Every handoff loses detail, and agents working in parallel make conflicting choices. Most work goes better in one loop. |
+| 🧹 | **Subagents absorb the noise** | Searches, logs, and long output stay out of the main context, so plans stay precise and compaction stays rare. |
+| 🔀 | **Parallel only on settled designs** | Parallel parts share no open decisions; hard decisions are settled before parallel work starts. |
+| 🔍 | **A fresh reviewer, every time** | The one standing delegation: a reviewer who never saw the work catches what its author cannot. |
+| 💰 | **The right model for each task** | Cheaper models take mechanical and well-specified work; hard, costly-to-reverse decisions get the strongest. Cost is judged per finished task, not per call. |
 
-Review and delegation still cost time and tokens. Total cost varies with the task, models, and host tool; savings are not guaranteed.
+Based on guidance from Anthropic and Cognition; see the [research notes](wiki/records/research/20261204-delegation-sources.md).
+
+Long command output goes to files, and handoffs pass paths instead of pasted content. Review and delegation still cost time and tokens; savings vary with the task, models, and host tool.
 
 ## One workflow, different domains
 
