@@ -25,6 +25,7 @@
 - [ADR 0009: Skill-Free Wiki Reading](decisions/0009-skill-free-wiki-reading.md) — wiki, reading, memory, learn — Records boot-policy wiki reading and the workspace-is-memory principle.
 - [ADR 0010: Tier-Aware Delegation](decisions/0010-tier-aware-delegation.md) — delegation, routing, cost, researcher — Records cost as a delegation weight, tier marks in spec plans, researcher checks, and parallel working copies.
 - [ADR 0011: Review Attention and Orchestrate Disclosure](decisions/0011-review-attention-and-orchestrate-disclosure.md) — review, lenses, attention, orchestrate, plans — Records lens and part splits, independent review, and moving plan machinery to a reference.
+- [ADR 0012: Lean, Intent-First Instructions](decisions/0012-lean-intent-first-instructions.md) — intent, alignment, review, size, retired — Records intent clause, proportional review, spec scope, and skill-builder retirement.
 
 ## Records
 - [Records](records/index.md) — records, research, sources — Date-bound artifacts such as research that informed decisions.

@@ -30,7 +30,7 @@ You do not need a wiki or a spec to start.
 
 ## How it works
 
-1. **Your main assistant does the work.** It clarifies the outcome, plans, and executes directly by default. Larger or riskier work starts with a spec you approve.
+1. **Your main assistant does the work.** It clarifies the outcome, plans, and executes directly by default. Larger or riskier work starts with an outcome and plan you approve; a written spec only when that agreement must outlive the session or you ask for one.
 2. **It keeps its own context focused.** It delegates only what earns a fresh context: broad research or investigation, a self-contained part too large to carry, parts that can run in parallel once their decisions are made, and independent review. Each subagent owns its whole part and returns a short summary, so the main assistant plans and integrates with a clean context.
 3. **Work is checked.** Checks run on every change, scaled to risk: when safe, the assistant or a reviewer runs or observes the deliverable in use, because writing tests is not evidence that they ran. Fresh reviewers, who never saw how the work was done, check non-trivial work once at delivery, and earlier only when fixing a mistake later would cost more than reviewing now, such as before an irreversible action or before other work builds on a schema or public interface.
 4. **You decide what matters.** The assistant asks first when scope is unclear or cost unusual. After you approve a plan, it continues without check-ins, records the choices it made for you, and stops only for irreversible, security-sensitive, or outward-facing actions such as publishing or merging. It never drops a requirement to save work, and reports any verification it could not run.
@@ -71,7 +71,7 @@ An earlier version delegated every task to specialist subagents. In our own sess
 Delegation does pay off in two cases:
 
 - **Broad work with disposable context.** Anthropic's multi-agent research system beat a single agent by 90% on breadth-first research, using about 15x the tokens of a chat ([Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system)); long tasks made of complementary parts also gained ([Li et al.](https://arxiv.org/abs/2610.10263)).
-- **Review.** A review in a fresh context beat a second review in the same context, though not significantly better than a single same-context review ([Song](https://arxiv.org/abs/2603.12123)), and a reviewer weaker than the author made the code worse ([Xiang et al.](https://arxiv.org/abs/2607.21656)). So review runs once, at delivery, on a model no lighter than the work's.
+- **Review.** A review in a fresh context beat a second review in the same context, though not significantly better than a single same-context review ([Song](https://arxiv.org/abs/2603.12123)), and a reviewer weaker than the author made the code worse ([Xiang et al.](https://arxiv.org/abs/2607.21656)). So every non-trivial delivery gets one fresh, independent review, which only you can waive, on a model no weaker than the strongest one that did the work; a same-context pass stands in only when subagents are unavailable, and is reported as such.
 
 ### Why skills instead of specialist agents
 
@@ -130,7 +130,7 @@ For example, select OpenCode only:
 curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/install.sh | bash -s -- --opencode
 ```
 
-An interactive terminal run without flags offers a selection menu; explicit tool flags or `--all` bypass it. Antigravity uses `--all` detection; there is no dedicated flag. The obsolete `--no-agency` and `--division` flags are accepted and ignored.
+An interactive terminal run without flags offers a selection menu; explicit tool flags or `--all` bypass it. Antigravity uses `--all` detection; there is no dedicated flag.
 
 ### Installer targets
 
@@ -150,13 +150,13 @@ These are installer destinations, not an end-to-end compatibility guarantee.
 <details>
 <summary>Host limits</summary>
 
-Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list (older versions may ignore it); Copilot limits `researcher` to read and search tools, so there it cannot run checks; send check runs to a `builder` told not to edit. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
+Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list; Copilot limits `researcher` to read and search tools, so there it cannot run checks; send check runs to a `builder` told not to edit. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
 
 </details>
 
 ### Removing everything
 
-[`tools/uninstall.sh`](tools/uninstall.sh) removes what agents-workspace installs in every tool: its skills, its agent profiles, agents left by earlier Agency installs, and the managed boot-policy block. Your own skills, agents, and instructions outside the managed block stay; an instruction file left empty is deleted. Removal is permanent, so list what it would remove first:
+[`tools/uninstall.sh`](tools/uninstall.sh) removes what agents-workspace installs in every tool: its skills, its agent profiles, and the managed boot-policy block. Your own skills, agents, and instructions outside the managed block stay; an instruction file left empty is deleted. Removal is permanent, so list what it would remove first:
 
 ```bash
 curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/uninstall.sh | bash -s -- --dry-run
@@ -168,22 +168,13 @@ Then remove:
 curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/uninstall.sh | bash
 ```
 
-<details>
-<summary>Upgrading from an earlier version</summary>
-
-To upgrade cleanly from an earlier version, including one with The Agency's catalog, uninstall and then run the [Quick Start](#quick-start) command. Reinstalling alone never deletes old Agency agents and leaves files removed from skills in place unless the installer lists them as retired.
-
-Codex copies of earlier Agency agents (`~/.codex/agents/*.toml`) carry no marker; remove them by name.
-
-</details>
-
 ### Using local edits
 
 To use checkout edits instead of remote `main`, copy the [skill sources](templates/skills/) to your tool's skills directory above. Merge the managed block from [the boot-policy template](templates/AGENTS.md) into its instruction file, preserving unrelated content; append it if no block exists. Adapt to the host's file format. Agent profiles in [templates/agents](templates/agents/) need your tool's agent format; see the installer's `render_agent`.
 
 ## Further reading
 
-- [Boot policy](templates/AGENTS.md): session roles, working defaults, the main session's routes and review points, dispatch guards, and autonomy.
+- [Boot policy](templates/AGENTS.md): session roles, working defaults, the main session's routes and review points, the dispatch guard, and autonomy.
 - [Build](templates/skills/build/SKILL.md) and [review](templates/skills/review/SKILL.md): the procedures the main assistant and subagents share; [finding resolution](templates/skills/review/references/resolution.md).
 - [Orchestration](templates/skills/orchestrate/SKILL.md): when and how to delegate, handoffs, model routing, multi-task plans, the work ledger, and evidence.
-- [Skill builder](templates/skills/skill-builder/SKILL.md): authoring reusable skills. [Contributor guidance](AGENTS.md): maintaining this distribution rather than installed copies.
+- [Contributor guidance](AGENTS.md): maintaining this distribution rather than installed copies.

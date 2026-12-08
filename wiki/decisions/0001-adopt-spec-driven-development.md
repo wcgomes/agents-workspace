@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-06-18), amended (2026-08-13). Archive-time ingestion routing was superseded by [ADR 0004](0004-serialized-post-review-wiki-ingestion.md). The `Spec ref:` field and `orchestrate`-specific integration were superseded by [ADR 0005](0005-skill-independence-and-lean-coordination.md): handoffs carry `Contract ref:`, and readiness and verification are declared by the spec artifacts.
+Accepted (2026-06-18), amended (2026-08-13). Archive-time ingestion routing was superseded by [ADR 0004](0004-serialized-post-review-wiki-ingestion.md). The `Spec ref:` field and `orchestrate`-specific integration were superseded by [ADR 0005](0005-skill-independence-and-lean-coordination.md): handoffs carry `Contract ref:`, and readiness and verification are declared by the spec artifacts. Amended (2026-12-08) by [ADR 0012](0012-lean-intent-first-instructions.md): specs only when the agreement must outlive the session or the user asks; no legacy migration.
 
 ## Context
 

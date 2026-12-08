@@ -59,14 +59,15 @@ Project-local instruction files are **not** modified by `install.sh`. Users may 
 
 (`templates/AGENTS.md` / installed global block)
 
+- **How to Read This Policy** — rules state intent and defaults; follow the purpose over a literal reading and record a ruling, except on safety and outward-action gates, user confirmations a skill requires, and independent review ([ADR 0012](../decisions/0012-lean-intent-first-instructions.md)).
 - **Session Roles** — main session vs subagent; the `Session type: DELEGATED` control line.
-- **Working Defaults** — always-on discipline for every session, including checks, lean context, the Wiki gate, and skill-free wiki reading ([ADR 0009](../decisions/0009-skill-free-wiki-reading.md)).
+- **Working Defaults** — always-on discipline for every session, including checks, lean context, and skill-free wiki reading when the project has a root `wiki/` ([ADR 0009](../decisions/0009-skill-free-wiki-reading.md)).
 - **Skills** — when to load `build`, `review`, `spec-builder`, `orchestrate`, and `wiki`.
-- **Main Session** — context → route (trivial, standard, needs alignment) → execute directly by default → review triggers → Learn (pre-check) → deliver; dispatch guards that hold without `orchestrate`.
+- **Main Session** — context → route (trivial, standard, needs alignment; specs only when the agreement must outlive the session) → execute directly by default → review (always independent, sized to the work, waivable only by the user) → Learn → deliver; a dispatch guard that holds without `orchestrate`.
 - **Autonomy** — continue after plan approval and stop only for listed actions.
 - **Subagent Rules**, **Communication**, **Instruction Priority**. Without subagent support, the review step runs as a separate self-review pass and reports independent review as `not run`.
 
-The boot policy is read by every subagent, so main-session detail (delegation rules, handoff format, model routing) lives in `orchestrate`, loaded before the first delegation; the boot policy keeps one-line dispatch guards that must hold without it ([ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md)).
+The boot policy is read by every subagent, so main-session detail (delegation rules, handoff format, model routing) lives in `orchestrate`, loaded before the first delegation; the boot policy keeps a short dispatch guard that must hold without it ([ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md)).
 
 The boot policy (and agent profiles, for the skill they preload) is the only place that names skills and the single definition of the trivial route and Learn triggers; skills stay self-contained ([ADR 0005](../decisions/0005-skill-independence-and-lean-coordination.md), [ADR 0008](../decisions/0008-direct-execution-and-role-profiles.md)).
 
@@ -75,7 +76,7 @@ The boot policy (and agent profiles, for the skill they preload) is the only pla
 Read the template's [Session Roles](../../templates/AGENTS.md#session-roles) and [Main Session](../../templates/AGENTS.md#main-session) for exact rules. Non-obvious points:
 
 - The agent the user talks to is the main session; only the `Session type: DELEGATED` control line makes a subagent, whatever profile it runs under. A general-purpose subagent with the same `Role:` follows the same rules; that fallback applies only when the session lists no profile, and its handoff restates the role's limits in `Constraints:` because the boot policy may not reach every host's subagents.
-- Handoff labels are `Role:`, `Task:`, `Scope:`, `Done criteria:`, `Constraints:`, optional `Context:` and `Contract ref:`. `Act as:` is retired. Purpose belongs in `Task:` or `Context:`, return shape in `Constraints:`.
+- Handoff labels are `Role:`, `Task:`, `Scope:`, `Done criteria:`, `Constraints:`, optional `Context:` and `Contract ref:`. `Act as:` is retired. Purpose belongs in `Task:` or `Context:`. Return shapes live in `build` and `review` for those roles and in the boot policy for `researcher`.
 - Subagents never start subagents; a scope that outgrows one is returned at a stable point.
 - Do not re-add prompt-only compaction recovery or the Recovery capsule (`Current status:` / `Next step:`); recovery uses the work ledger, report files, and version-control history.
 

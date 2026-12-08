@@ -6,7 +6,7 @@ For the session that owns the work and receives review findings.
 
 - **Cap:** three review rounds per scope. At the cap, stop dispatching and adjudicate (below).
 - **Churn:** if reverting an earlier fix would resolve a new finding, stop and decide which outcome the contract requires; if neither does, ask the user.
-- **New reviewers per review point;** re-review goes back to the reviewer that raised the findings. The builder never reviews its own work.
+- **New reviewers per review point;** re-review goes back to the reviewer that raised the findings. The builder never reviews its own work while subagents are available; without them, see [Convergence](#convergence).
 
 ## Before acting
 

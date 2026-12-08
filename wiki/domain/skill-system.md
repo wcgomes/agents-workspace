@@ -32,13 +32,12 @@ Skills are loaded in three progressive stages:
 | `build` | Producing or changing a non-trivial deliverable, directly or as a `builder` | Read the plan, reproduce defects, verified steps, stable-point stops, report | `templates/skills/` |
 | `review` | Reviewing others' work, or resolving returned findings | Proven findings, severity, report; one file per lens in `references/lenses/`, loaded only when named; `references/resolution.md` for resolution and convergence | `templates/skills/` |
 | `orchestrate` | Main session before the first delegation of a task, or executing a multi-task plan | When and how to delegate, handoff format, model routing, review dispatch, integration; `references/plans.md` adds executor per task, work ledger, evidence, and synthesis for multi-task plans | `templates/skills/` |
-| `wiki` | Writing a wiki: explicit requests, setup, maintenance, lint, post-review ingestion after a positive Learn (pre-check); reading needs no skill | Workspace-is-memory principle and write permission; `references/` hold ingest, maintenance, and layout rules ([ADR 0006](../decisions/0006-single-wiki-skill-and-retired-skills.md), [ADR 0009](../decisions/0009-skill-free-wiki-reading.md)) | `templates/skills/` |
-| `skill-builder` | Creating or improving skills | Authoring following agentskills.io spec | `templates/skills/` |
-| `spec-builder` | Work needs a durable outcome contract before execution | Specs, proposals, task plans for spec-driven development | `templates/skills/` |
+| `wiki` | Writing a wiki: explicit requests, setup, maintenance, lint, post-review ingestion after a Learn trigger; reading needs no skill | Workspace-is-memory principle and write permission; `references/` hold ingest, maintenance, and layout rules ([ADR 0006](../decisions/0006-single-wiki-skill-and-retired-skills.md), [ADR 0009](../decisions/0009-skill-free-wiki-reading.md)) | `templates/skills/` |
+| `spec-builder` | An outcome agreement must outlive the session, or the user asks for a spec | Specs, proposals, task plans for spec-driven development | `templates/skills/` |
 
 > **Note:** Platform built-in skills are not documented in this workspace — each platform may have its own integrated skills. The focus is on skills in `templates/skills/` (source code).
 
-The [Wiki gate](../../templates/AGENTS.md#main-session) limits automatic wiki steps to tasks associated with an identified project containing root-level `wiki/`; explicit wiki requests bypass it.
+The boot policy's [Wiki default](../../templates/AGENTS.md#working-defaults) limits automatic wiki steps to tasks associated with an identified project containing root-level `wiki/`; explicit wiki requests bypass it.
 
 ## Skill Independence
 
@@ -69,6 +68,4 @@ The description in the frontmatter is what determines if a skill activates. Rule
 
 ## References
 
-- [agentskills.io specification](../../templates/skills/skill-builder/references/SPECIFICATION.md)
-- [Writing Skills guide](../../templates/skills/skill-builder/references/WRITING_SKILLS.md)
-- [Best Practices](../../templates/skills/skill-builder/references/BEST_PRACTICES.md)
+- [agentskills.io specification](https://agentskills.io/specification); `skill-builder` was retired in [ADR 0012](../decisions/0012-lean-intent-first-instructions.md), so skill authoring follows the host's own guidance.

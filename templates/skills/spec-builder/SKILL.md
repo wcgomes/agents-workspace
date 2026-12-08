@@ -1,6 +1,6 @@
 ---
 name: spec-builder
-description: Use when the user wants durable upfront alignment on an outcome before execution, or works on an existing specs/changes/<id>/. Covers proposing, clarifying, planning, analyzing, verifying, evolving, and archiving specs/ proposals, outcome specs, and task plans. Typical cases are new features or outcomes, API/contract changes, migrations, security/privacy-sensitive work, and long-running work spanning multiple sessions or handoffs. Maintains spec artifacts only; does not dispatch implementation. Not for trivial fixes (as the boot policy defines them) or exploratory spikes.
+description: "Use when the user wants an outcome agreement recorded as a durable spec before execution, or works on an existing specs/changes/<id>/. Covers proposing, clarifying, planning, analyzing, verifying, evolving, and archiving specs/ proposals, outcome specs, and task plans. Typical cases are agreements that must outlive the session: public API/contract changes, migrations, and work spanning multiple sessions or handoffs. Maintains spec artifacts only; does not dispatch implementation. Not for trivial fixes, exploratory spikes, or alignment a short plan in the conversation settles."
 ---
 
 # Spec-Builder
@@ -12,10 +12,8 @@ Durable outcome contracts: **WHAT/WHY**, not execution **HOW**.
 
 ## Terms
 
-- **Durable upfront alignment:** outcome agreed and recorded before execution, checkable after it.
 - **Trivial fix:** as the boot policy defines it; without one, a single-file, reversible change with no behavior or contract change and no active contract governing it.
 - **Spike:** exploratory work producing learning, not a deliverable.
-- **Long-running:** spans multiple sessions or handoffs.
 - **Material:** changes an observable outcome, guarantee, scope, or a decision other tasks depend on.
 
 ## Who runs actions
@@ -23,20 +21,15 @@ Durable outcome contracts: **WHAT/WHY**, not execution **HOW**.
 - Actions read and write artifacts under `specs/`. Whoever executes the spec work runs them; when the main session delegates them, the delegated builder.
 - Gates are user decisions. Surface the recommendation or question to the user and wait; a delegated session returns it as `NEEDS_CONTEXT` instead.
 
-## <HARD-GATE> Confirm Before Creating or Migrating Specs
+## Confirm before creating
 
-Never auto-create or auto-migrate specs. When work seems to need one, or legacy specs exist:
-1. Assess — do the triggers or the legacy-migration rule apply?
-2. RECOMMEND — tell the user why, plus the proposed change id or migration plan.
-3. WAIT — do not run `propose`, migrate, or create any file under `specs/` until the user confirms.
+Never create specs on your own initiative. When work seems to need one, recommend it to the user with the reason and a proposed change id, and create nothing under `specs/` until they confirm. An explicit request for that spec is the confirmation.
 
-Skip confirmation only when the user explicitly requests that spec or migration.
+## When to use
 
-## When to use (triggers)
-
-- New feature, deliverable, or outcome change needing alignment before execution
-- API/contract change, migration, security/privacy-sensitive, cross-team, ambiguity-prone, or long-running work
-- **NOT for:** trivial fixes or spikes
+- An outcome agreement that must outlive the session or be checked later: public API/contract change, migration, cross-team work, or work spanning several sessions or handoffs
+- The user asks for a spec
+- **Not for:** trivial fixes, spikes, or alignment a short plan in the conversation settles
 
 ## Principles
 
@@ -47,8 +40,8 @@ Skip confirmation only when the user explicitly requests that spec or migration.
 - **Spec = outcome:** deliverables, acceptance conditions, constraints, scenarios. Implementation detail (names, libraries, steps) goes in `tasks.md`/`design.md`.
 - **WHAT/HOW split test:** "If execution can change without changing the visible outcome, it likely does not belong in the spec."
 - **Scenarios:** testable acceptance conditions for happy path and edge cases. Software: Given/When/Then. Non-software: one line (e.g., "X delivered and stakeholder Y approves").
-- **RFC 2119** keywords (`MUST`/`SHOULD`/`MAY`) signal requirement strength.
-- **`[NEEDS CLARIFICATION: ...]` markers are MANDATORY** when ambiguous — never guess. Resolve every marker before `plan`.
+- **RFC 2119** keywords (`MUST`/`SHOULD`/`MAY`) mark requirement strength inside spec artifacts.
+- **Mark ambiguity with `[NEEDS CLARIFICATION: ...]`** instead of guessing; resolve every marker before `plan`.
 
 ## Structure
 
@@ -74,7 +67,7 @@ specs/
 
 **Routing:**
 - `proposal.md`: intent, scope, non-goals, approach, clarifications, decision index (conclusion + short rationale; links to `design.md`).
-- `spec.md`: normative observable requirements, guarantees, constraints, acceptance scenarios. Guarantees MUST stay here.
+- `spec.md`: normative observable requirements, guarantees, constraints, acceptance scenarios. Guarantees stay here.
 - `tasks.md`: dependency order, paths, implementation actions, validation checkpoints.
 - `design.md`: non-normative overflow — rationale, alternatives/trade-offs, flows, substantial migration/rollback/security detail.
 
@@ -83,35 +76,16 @@ specs/
 - Evidence: needed alternatives/trade-offs, interacting multi-step flow, substantial migration/rollback/security reasoning. Category alone never triggers it.
 - Never move normative guarantees out of `spec.md` to justify it.
 
-**Legacy migration:** applies when any `specs/<legacy-domain>/spec.md` exists. Requires user confirmation (HARD-GATE). Once confirmed, before the next action, migrate all sources atomically:
-- Inventory sources, assign unique valid Domain ids, preflight collisions.
-- Explicitly merge differences with existing targets; never overwrite.
-- Write/move flat files, update references, remove only empty legacy directories.
-- Resume only when no legacy source remains; never keep dual sources of truth.
+## Lifecycle
 
-## State lifecycle
+A change is active under `changes/<id>/` and archived under `changes/archive/<YYYYMMDD>-<id>/`; states and the artifacts each requires are in [references/lifecycle.md](references/lifecycle.md).
 
-- Location alone determines **active** (`changes/<id>/`) vs **archived/immutable** (`changes/archive/<YYYYMMDD>-<id>/`); no status field.
-- Work-in-progress sub-states follow completed actions, not location.
-
-| State | Trigger | Artifacts present | Source spec `specs/<domain>.md` |
-|---|---|---|---|
-| Draft | `propose` done; `clarify` resolves ambiguity before planning | `proposal.md` + `spec.md` (delta), plus `design.md` only when the overflow rule is met | May not exist yet (created on first archive for the domain) |
-| Planned | `plan` done | + required `tasks.md`; conditional `design.md` remains in sync | Unchanged |
-| Ready | `analyze` passed | Cross-artifact readiness confirmed | Unchanged |
-| In-progress | execution underway | Unchanged; `tasks.md` checklist being completed | Unchanged |
-| Verified | `verify` passed | Unchanged; awaiting archive confirmation (HARD-GATE) | Unchanged |
-| Archived | `archive` done | Delta merged into source spec; `changes/<id>/` moved to `changes/archive/<YYYYMMDD>-<id>/` | Updated (created if domain is new) |
-
-**Live contract** = realized `specs/<domain>.md` (if any) **plus all active** `changes/<id>/spec.md` deltas, excluding `changes/archive/`.
-- Read them together; the realized spec alone never represents work in progress.
-- A domain's first `archive` creates its source spec; until then, its contract exists only in active deltas.
-- Move a change under `archive/` **only** on `archive`.
+**Live contract** = realized `specs/<domain>.md` (if any) **plus all active** `changes/<id>/spec.md` deltas; read them together, since the realized spec alone never represents work in progress.
 
 ## Actions
 
 ### `propose`
-Prerequisite: user confirmed spec creation (HARD-GATE).
+Prerequisite: the user confirmed the spec.
 
 - Scan top-level `specs/changes/` (excluding archive) for active same-domain or overlapping work.
 - If found, refine it in place unless scope expands (see Evolving). Otherwise create a new change.
@@ -126,27 +100,26 @@ Prerequisite: user confirmed spec creation (HARD-GATE).
 - Resolve every `[NEEDS CLARIFICATION]` with the user. Record material Q&A in proposal Clarifications; update decisions, spec, and design.
 - Reapply the overflow rule when answers change complexity.
 - When the change has a user-facing interface, make sure scenarios cover its flows and states (empty, loading, error, success).
-- **Output:** **zero unresolved markers** before `plan`; no synthetic Q&A.
+- **Output:** no unresolved markers before `plan`; no synthetic Q&A.
 - **Handoff:** none — feeds `plan`.
 
 ### `plan`
 - Derive `tasks.md` from the clarified spec and proposal decisions, using `design.md` when present.
 - Dependency-ordered; mark `[P]` only parallelizable items that share no open decisions (a task with an open deep decision runs alone); file paths per task; checkpoint validation per phase.
-- Mark each task's executor (`main` or `builder`), and for `builder` tasks the routing tier (`light`, `standard`, or `deep`) chosen now, while the planning context is fresh. `main` marks work the main session keeps (it depends on the planning conversation, integrates results, decides, needs the user, or is a small, localized change) and carries no tier, since the main session runs on the user's model. Settle deep decisions with the user before marking tasks (back through `clarify`, or under Evolving if scope changes), so most `builder` tasks are `standard` or `light`; a task still marked `deep` names its open decision. Group steps that depend on each other's results or share much context into one task. List global constraints and cross-task interfaces with exact values so executors need not re-derive them.
-- **Software:** order tasks test-first (write test, confirm failing, then implement).
+- Mark each task's executor (`main` or `builder`), and for `builder` tasks the routing tier (`light`, `standard`, or `deep`) chosen now, while the planning context is fresh. `builder` marks a self-contained, large task (several phases, many files, long output); its tier is `light` when done criteria are mechanically verifiable and no implementation decisions remain, `deep` for a design decision with a high, hard-to-reverse cost of error, `standard` otherwise. `main` marks work the main session keeps (it depends on the planning conversation, integrates results, decides, needs the user, or is a small, localized change) and carries no tier, since the main session runs on the user's model. Settle deep decisions with the user before marking tasks (back through `clarify`, or under Evolving if scope changes), so most `builder` tasks are `standard` or `light`; a task still marked `deep` names its open decision. Group steps that depend on each other's results or share much context into one task. List global constraints and cross-task interfaces with exact values so executors need not re-derive them.
+- **Software:** order tasks test-first (write test, confirm failing, then implement); each checkpoint maps a spec scenario to a passing test.
 - Reapply the overflow rule; planning alone never justifies creating `design.md`.
-- **Handoff preparation:** produce handoff inputs; execution waits for `analyze`. Every in-scope implementation handoff MUST include `Contract ref: specs/changes/<id>/`.
+- **Handoff preparation:** produce handoff inputs; implementation handoffs include `Contract ref: specs/changes/<id>/`.
 - **Output:** `tasks.md` with the template's Readiness line.
 
 ### `analyze`
-Mandatory pre-execution gate. Check:
+Passes before implementation. Check:
 - Normative decisions/guarantees live in `spec.md` and have task coverage.
 - Internal design decisions align with executable tasks (and `design.md` when present); they are not forced into normative requirements.
 - Every requirement/scenario has task coverage. Tasks neither omit outcomes nor add scope.
 - No contradictions, stale rationale, or clarification markers remain.
 - A reader without the planning conversation could build from the artifacts: the session that owns the work obtains one fresh-context read that lists what it would still need to ask (a delegated executor reports this check as pending instead). Resolve answerable items in the artifacts; take outcome-changing ones to the user.
 - **Output:** readiness status plus issues corrected or still blocking.
-- **Handoff:** implementation may start from `tasks.md` only after a pass.
 
 ### `verify`
 Review execution against the **PERSISTED spec**, not just done criteria.
@@ -156,7 +129,7 @@ Review execution against the **PERSISTED spec**, not just done criteria.
 - **Output:** conformity status + drift list.
 
 ### `archive`
-Prerequisite: user confirmed archive (HARD-GATE).
+Prerequisite: the user confirmed the archive.
 - Before merging, reconcile replacements and removals with current realized requirements and overlapping active deltas. Preserve guarantees and scenarios not removed by authorized scope; never silently overwrite another change's additions.
 - If reconciliation materially changes the contract, resolve ambiguities with the user and confirm the changes; update routed artifacts, rerun `analyze` and affected `verify` checks, and reconfirm archive for the reconciled state.
 - Merge delta sections into `specs/<domain>.md`: `ADDED` appended, `MODIFIED` replaced, `REMOVED` deleted.
@@ -178,18 +151,13 @@ Never edit archived deltas; new needs require a new active change.
 **Small follow-ups** to an active change stay in it. After archive, open a new change only for work that changes realized requirements; other small work follows the normal path.
 
 **Loop:** artifacts ↔ `analyze` ↔ execution ↔ `verify`.
-- When behavior or a material decision changes, update the routed artifacts and rerun `analyze` before further implementation — even for small adjustments.
+- When behavior or a material decision changes, update the routed artifacts and rerun the `analyze` checks the change affects before further implementation; get a new fresh-context read only when the change is material.
 - `verify` catches remaining drift, including stale conditional design.
-- Iterate until verification passes, then request archive (HARD-GATE below).
+- Iterate until verification passes, then ask to archive (below).
 
-## <HARD-GATE> Confirm Before Archiving
+## Confirm before archiving
 
-Never auto-archive. After execution and verification pass:
-1. Report — execution done, verification passed, delivered vs. spec.
-2. ASK — "Execution and verification complete. Archive the spec?" (or equivalent).
-3. WAIT — do not run `archive` or move `changes/<id>/` to `changes/archive/` until the user confirms.
-
-If the user requests further changes instead, return to the loop above — do not archive.
+Never archive on your own initiative. After execution and verification pass, report what was delivered against the spec and ask whether to archive; run `archive` only once the user confirms. If they ask for further changes instead, return to the loop above.
 
 ## Templates
 

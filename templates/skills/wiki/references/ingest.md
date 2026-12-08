@@ -1,6 +1,6 @@
-# <HARD-GATE> Post-Review Ingest Evaluation
+# Post-Review Ingest Evaluation
 
-This file owns the full ingest criteria. Enter it after review, before the final response, when the boot policy's Learn (pre-check) step is positive, or on an explicit request to capture what work surfaced. Once loaded, evaluation is mandatory; writing is optional. An explicit request to add, change, or remove specific content is not an ingest evaluation: the request decides what to write under [maintenance.md](maintenance.md).
+This file owns the full ingest criteria. Enter it after review, before the final response, when the boot policy's Learn step finds a trigger, or on an explicit request to capture what work surfaced. Once loaded, evaluation is mandatory; writing is optional. An explicit request to add, change, or remove specific content is not an ingest evaluation: the request decides what to write under [maintenance.md](maintenance.md).
 
 A **durable discovery** is a workspace-specific fact, decision, constraint, correction, or reusable pattern stable enough to improve future work. Durability alone does not qualify. It must add material net value after organization, upkeep cost, ambiguity, and duplication. Never add requested task artifacts or generic, low-value, ambiguous, redundant, transient, or already-captured information.
 

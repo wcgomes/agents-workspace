@@ -70,7 +70,7 @@ The six `install_*_ours` functions in [`tools/install.sh`](../../tools/install.s
 
 ### Retired skills
 
-Every skill-installing target calls `remove_retired_paths` before copying. It processes one list in `tools/install.sh`, `RETIRED_PATHS` (currently `wiki-query`, `orchestrate/references/effort.md`, and the `orchestrate` references `team-templates.md`, `confirmation.md`, and `review-loop.md`), with entries relative to the target's skills dir: a dir entry is a retired skill, a file entry is a file deleted from a still-shipped skill.
+Every skill-installing target calls `remove_retired_paths` before copying. It processes one list in `tools/install.sh`, `RETIRED_PATHS` (currently `wiki-query`, `skill-builder`, `orchestrate/references/effort.md`, and the `orchestrate` references `team-templates.md`, `confirmation.md`, and `review-loop.md`), with entries relative to the target's skills dir: a dir entry is a retired skill, a file entry is a file deleted from a still-shipped skill.
 
 - Entries must be plain relative paths: no leading or trailing slash, no `.` or `..` segments; other shapes are skipped.
 - An entry is skipped if it is a symlink or any intermediate dir under the skills dir is a symlink.
@@ -107,7 +107,7 @@ Managed block markers: `<!-- agents-workspace:start -->` … `<!-- agents-worksp
 
 ## Uninstall
 
-[`tools/uninstall.sh`](../../tools/uninstall.sh) removes, in every tool, the shipped skill folders (plus the retired `wiki-query`), agent files carrying `agents-workspace:agent` or the old `agents-workspace-specialist` marker (an Antigravity Agency agent is a skill folder, removed whole), the managed boot-policy block (deleting a file left empty), and Copilot's dedicated instructions file. `--dry-run` lists without removing. It runs standalone (no download) and is safe to rerun. Codex copies of old Agency agents carry no marker and are not removed. When a skill is added or renamed, update its `SKILLS` list.
+[`tools/uninstall.sh`](../../tools/uninstall.sh) removes, in every tool, the shipped skill folders (plus the retired `wiki-query` and `skill-builder`), agent files carrying `agents-workspace:agent` or the old `agents-workspace-specialist` marker (an Antigravity Agency agent is a skill folder, removed whole), the managed boot-policy block (deleting a file left empty), and Copilot's dedicated instructions file. `--dry-run` lists without removing. It runs standalone (no download) and is safe to rerun. Codex copies of old Agency agents carry no marker and are not removed. When a skill is added or renamed, update its `SKILLS` list.
 
 ## Re-install / upgrade
 

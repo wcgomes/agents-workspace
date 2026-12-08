@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-02); amended 2026-12-04 (own-or-stronger-model tier, retry take-back, deep debugging, cost per task, no parallel open decisions). Amends [ADR 0008](0008-direct-execution-and-role-profiles.md) (delegation weighing; `researcher` permissions) and the spec `tasks.md` executor marks.
+Accepted (2026-12-02); amended 2026-12-04 (own-or-stronger-model tier, retry take-back, deep debugging, cost per task, no parallel open decisions). Amends [ADR 0008](0008-direct-execution-and-role-profiles.md) (delegation weighing; `researcher` permissions) and the spec `tasks.md` executor marks. Amended (2026-12-08) by [ADR 0012](0012-lean-intent-first-instructions.md): the boot policy no longer carries the cost sentence; `orchestrate` does.
 
 ## Context
 

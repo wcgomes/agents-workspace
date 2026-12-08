@@ -30,7 +30,6 @@ When the user asks to modify, update, fix, or create a skill, they mean the sour
 ```
 ~/.config/opencode/skills/orchestrate/SKILL.md   ← DO NOT EDIT
 ~/.config/opencode/skills/wiki/SKILL.md           ← DO NOT EDIT
-~/.config/opencode/skills/skill-builder/SKILL.md  ← DO NOT EDIT
 ~/.config/opencode/skills/spec-builder/SKILL.md   ← DO NOT EDIT
 ```
 
@@ -81,7 +80,7 @@ Do not treat `templates/AGENTS.md` as the live session policy while developing t
 
 ### Wiki — gated, serialized writes
 
-Each workspace (including this distribution repo) owns its own `wiki/`. Writes follow the [wiki skill](../../templates/skills/wiki/SKILL.md): after a positive Learn (pre-check), or on explicit request, through one serialized writer; executors edit it only when explicitly scoped.
+Each workspace (including this distribution repo) owns its own `wiki/`. Writes follow the [wiki skill](../../templates/skills/wiki/SKILL.md): after a Learn trigger, or on explicit request, through one serialized writer; executors edit it only when explicitly scoped.
 
 ### Workspace-local skills
 

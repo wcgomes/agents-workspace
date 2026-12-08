@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-02). Amends [ADR 0008](0008-direct-execution-and-role-profiles.md) (review dispatch, `orchestrate` layout).
+Accepted (2026-12-02). Amends [ADR 0008](0008-direct-execution-and-role-profiles.md) (review dispatch, `orchestrate` layout). Amended (2026-12-08) by [ADR 0012](0012-lean-intent-first-instructions.md): no lens count, small changes get a smaller review (one reviewer, no lenses, effort `medium`, never a self-review), and reviewers run on a model no weaker than the author's; review effort stays `high` otherwise.
 
 ## Context
 

@@ -34,6 +34,7 @@ AGENT_MARKER="agents-workspace:agent"
 # Entries are plain relative paths: no leading or trailing slash, no . or .. segments.
 RETIRED_PATHS=(
   wiki-query
+  skill-builder
   orchestrate/references/effort.md
   orchestrate/references/team-templates.md
   orchestrate/references/confirmation.md

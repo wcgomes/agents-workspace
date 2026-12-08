@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Use to review work someone else produced (code changes, documents, specs, analyses) as an independent reviewer, or to self-check before delivery; also use when review findings come back and must be resolved, re-reviewed, or converged. Covers proving findings, severity, review lenses (security, data, performance, verification by running the deliverable, user-facing experience, spec readiness), report format, finding resolution, scoped re-review, and round limits. Not for producing the deliverable."
+description: "Use to review work someone else produced (code changes, documents, specs, analyses) as an independent reviewer, or, without subagents, to review the main session's own work in a separate pass; also use when review findings come back and must be resolved, re-reviewed, or converged. Covers proving findings, severity, review lenses (security, data, performance, verification by running the deliverable, user-facing experience, spec readiness), report format, finding resolution, scoped re-review, and round limits. Not for producing the deliverable."
 ---
 
 # Review

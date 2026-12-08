@@ -8,16 +8,15 @@ description: "Use in the main session before the first delegation of a task (to 
 ## Hard rules
 
 1. **Explicit routing:** every dispatch sets model and effort, where the host allows, under [Routing](#routing). An omitted model inherits the main session's model.
-2. **No shared writers:** parallel scopes never share files. Parallel writers may share a working copy (a checkout folder of the project) when each one runs only its scope's checks, commits nothing, and runs no copy-wide writes (installs, formatters, code generation, builds); state these limits in each handoff's `Constraints:`, and run the full suite yourself after all return. A subagent that runs a suite or build in that copy waits until the writers return. Otherwise give each one a separate working copy (such as a git worktree) or run them one after another; say which in each handoff's `Constraints:`. Once a separate copy's changes are merged, remove it unless the host already did; ask the user before removing one whose changes were not merged, and report any you keep.
+2. **No shared writers:** parallel scopes never share files; shared state and merges cause about a third of parallel-agent failures. Give each writer a separate working copy (such as a git worktree), or let them share one only when none commits or runs copy-wide writes (installs, formatters, code generation, builds); run the full suite yourself after all return. State the choice in each handoff's `Constraints:`. Remove a separate copy once its changes are merged; ask before removing one whose changes were not.
 3. **Readiness:** if the `Contract ref:` artifact, or the instructions that govern it, defines a pre-execution readiness check, run it and pass it before implementation; rerun after material contract changes.
 4. **Ledger for plans:** before the first task of a plan with several tasks or subagents, create or read the work ledger ([references/plans.md](references/plans.md#ledger)). After compaction, trust the ledger and version-control history over memory; never redo work recorded as complete.
-5. **Delegated sessions never use this skill.** A subagent executes its scope directly.
 
 ## When to delegate
 
 Delegate only under the boot policy's delegation criteria (Execute directly by default). Keep in the main session work that depends on this conversation, needs back-and-forth with the user, has phases that lean on this conversation's context (a change you plan, implement, and test here), takes a few tool calls, or leaves the user waiting on a quick turn. Compare total cost (context, coordination, execution, verification, rework), not one step's cost. The main gain is a focused main context: reading, investigation, and long output kept out of it keep your planning and integration precise and compaction rare.
 
-**Cost:** a [Routing](#routing) tier that maps, after overrides, to a cheaper model than yours adds weight to delegating work that already meets a criterion; it is never a reason alone, and counts only when the host can set the subagent's model. A tier that maps to your own or a stronger model adds no weight either way: a criterion that applies still justifies the dispatch at that tier, deep included.
+**Cost:** a cheaper [Routing](#routing) tier strengthens a delegation that a criterion already justifies; it never justifies one alone, and counts only when the host can set the subagent's model.
 
 | Situation | Executor |
 |---|---|
@@ -45,7 +44,7 @@ Delegate only under the boot policy's delegation criteria (Execute directly by d
 | `reviewer` | Checking someone else's work; read-only except running checks |
 | `researcher` | Factual questions answered read-only with citations, no recommendations; may run checks and triage failures (where the host gives it no command tool, send check runs to a `builder` told not to edit) |
 
-If the host offers no such profile, use a general-purpose subagent with the same `Role:`, and restate the role's limits in `Constraints:` (for `builder`: change only in-scope files; for `reviewer` and `researcher`: do not edit files; for all: load the skill the boot policy's Skills section names for the role, if any, do not start subagents, and spell out the boot policy's return shape for the role).
+If the host offers no such profile, use a general-purpose subagent with the same `Role:`, and restate the role's limits in `Constraints:` (for `builder`: change only in-scope files; for `reviewer` and `researcher`: do not edit files; for all: load the role's skill, if any, do not start subagents, and spell out the role's return shape).
 
 ## Handoff
 
@@ -65,7 +64,10 @@ Contract ref: <optional: artifact that governs the task>
 - Pass paths, never pasted diffs, files, or accumulated history. Include interfaces and decisions from earlier work, and the wiki pages, that the scope needs.
 - Name a report file in `Constraints:` for long scopes.
 - **Researcher:** ask factual questions; omit the goal when it could bias the answer.
-- **Reviewer:** give only the deliverable or diff path, scope, done criteria, constraints, contract ref, readable paths, lenses to apply (see [Review dispatch](#review-dispatch)), decisions settled by the user, a spec, or an approved plan, and facts, in `Context:` (never the builder's reasoning or its own rulings), and on re-review the open findings, the fix's diff or changed files, and the settled list. Lenses and the `lens-only` mark go in `Constraints:`; on re-review, `Task:` says it is a re-review and `Context:` holds the findings and settled list.
+- **Reviewer:** the inputs the review procedure lists, with:
+  - lenses and the `lens-only` mark in `Constraints:` (see [Review dispatch](#review-dispatch));
+  - decisions settled by the user, a spec, or an approved plan, and facts, in `Context:`; never the builder's reasoning or its own rulings;
+  - on re-review, `Task:` saying so, and the open findings, the fix's diff or changed files, and the settled list in `Context:`.
 
 ## Review dispatch
 
@@ -80,11 +82,10 @@ A lens applies when the change touches its area:
 | `experience` | a user-facing interface |
 | `spec-readiness` | a spec or plan before implementation |
 
-- **Default:** one reviewer does the general review plus at most two lenses; `verification` does not count toward the two, since the general review already runs the checks and the deliverable.
-- **Split by lens:** whenever one lens covers the change's main risk (the change exists for that area, such as authentication for `security`), dispatch in parallel a **lens-only** reviewer for it; also, when more lenses remain than the general reviewer may carry, for the highest-risk ones until it carries at most two.
-- **Split by part:** when the change is too large for one careful pass (such as several components, each with its own tests), give each self-contained part its own general reviewer, which carries at most two lenses for its part and reads the interfaces its part shares with the others. Lens-only reviewers still cover the whole change: the main-risk lens, plus any lens that would put a part's reviewer over two.
-- **One round:** parallel reviewers form one round. Merge their reports, drop duplicates, and confirm each finding before any fix. A reviewer counted as `not run` keeps the round open.
-- **Re-review:** each `blocker` or `major` fix goes back to the reviewer that raised it, limited to the fix; if the host cannot continue that reviewer, one new reviewer with the original brief, the open findings, the fix, the settled list, and only those findings' lenses.
+- **Default:** one general reviewer carrying the relevant lenses; a small change (see [Routing](#routing)) gets one reviewer and no lenses.
+- **Main risk:** when the change exists for one lens's area (such as authentication for `security`), add in parallel a **lens-only** reviewer for that lens; the general reviewer leaves it out.
+- **Size:** when the change is too large for one careful pass, give each self-contained part its own general reviewer, which reads the interfaces its part shares with the others.
+- **One round:** parallel reviewers form one round. Merge their reports, drop duplicates, and confirm each finding before any fix.
 
 ## Routing
 
@@ -93,16 +94,17 @@ Profiles carry no model or effort. Never change your own model. If the tool cann
 | Tier | Use for |
 |---|---|
 | light | search/locate, read and summarize, extraction, running tests and triaging logs, already-specified mechanical edits |
-| standard | default: implementation, writing tests, review, other debugging |
+| standard | default: implementation, writing tests, other debugging (reviews follow the **Review** rule below) |
 | deep | design decisions with a high, hard-to-reverse cost of error: public contract, data migration, security design, concurrency design; investigating a bug whose cause is unknown and spans several components (the fix, once the cause is known, is classified on its own) |
 
 Models (light / standard / deep) by the main session's family: Claude → Haiku / Sonnet / Opus; OpenAI → Luna / Terra / Sol; Gemini → Hydrogen / Neon / Carbon; other → keep current. Unless the user asks, no provider switch, tier above deep, or fast/pro variant.
 
-- **Selection:** when in doubt, standard. Light only when done criteria are mechanically verifiable and no implementation decisions remain. Weigh cost per completed task, not per call: a cheaper tier that likely needs a retry is not cheaper. Deep only when the task meets a deep criterion (name it in the handoff), on escalation, when the user asks, or to review deep work.
-- **Effort:** `medium` by default; `low` for search/locate only; `high` for reviews and for hard or high-impact implementation whose design is already decided (shared libs, cross-app changes, critical flows), with the reason in the handoff.
+- **Selection:** when in doubt, standard. Light only when done criteria are mechanically verifiable and no implementation decisions remain. Weigh cost per completed task, not per call: a cheaper tier that likely needs a retry is not cheaper. Deep only when the task meets a deep criterion (name it in the handoff), on escalation, when the user asks, or when the **Review** rule below requires it.
+- **Effort:** `medium` by default; `low` for search/locate only; `high` for reviews (`medium` for a small change, reviewed by one reviewer without lenses) and for hard or high-impact implementation whose design is already decided (shared libs, cross-app changes, critical flows), with the reason in the handoff.
+- **Small change:** all hold: Standard route; at most one production file; no concurrency, public API, security, data, contract, migration, or user-facing behavior; no unverified assumption. If in doubt, it is not small.
 - **Overrides:** user in chat > a `## Model routing` section in the project's or user's instruction file, outside the managed block (counts as the user asking; project wins) > these defaults; unspecified parts fall back. Offer once to record a lasting chat override there.
 - **Retry** on failure or `BLOCKED`: if the handoff lacked context, fix it and retry on the same model and effort. Otherwise raise effort (max `high`) if it was close; move up one tier if it misread or effort is already `high` (at deep, raise effort). At deep with `high`, stop and report `BLOCKED`. If the next step would map to your own model, take the work back unless a boot-policy delegation criterion still applies; independent review always does.
-- **Review** at the work's routing tier or above, never light; work the main session did is classified like a dispatch, standard unless it meets a deep criterion.
+- **Review** on a model no weaker than the strongest one that did the work: the main session's model for work it did, or a builder's final tier after any escalation; never light. A weaker reviewer lowers a stronger author's results, and reviews are rare enough (once per delivery) to afford it.
 
 ## Plans with several tasks
 

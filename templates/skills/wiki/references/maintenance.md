@@ -33,7 +33,7 @@ Adapt folders for projects/features/WIP/useful groupings. One topic per file, on
 
 Every new content folder (including intermediate/`records/` folders) needs parent-linked `index.md`, never a folder link. Each index lists only local pages (not itself) and immediate child indexes, never repeated descendant inventories. Every page must be reachable from `wiki/index.md`; root pages link directly there.
 
-Apply the Index Entry Contract to new indexes and new or changed entries. Editing an entry does not authorize migrating the rest of a legacy index or reorganizing unrelated layouts.
+Apply the Index Entry Contract to new indexes and new or changed entries. Editing an entry does not authorize rewriting the rest of an index or reorganizing unrelated layouts.
 
 Consider splitting when an index exceeds ~50 lines OR a topic group ~10 entries: move a coherent group to a subfolder; replace parent entries with its `index.md` link. Heuristics, not automatic reorganization; use judgment, stay shallow. New folders always need indexes regardless of size.
 
@@ -49,13 +49,8 @@ Before editing, read the index and every page on the same topic. These criteria 
 ### Lint
 
 When the wiki changes, check affected content and navigation for:
-- stale references
-- index links point to `.md` files, not folders
-- every new content folder, including intermediate groups and `records/` folders, has `index.md` linked from its parent index
-- new-folder indexes and updated parent entries list local pages and immediate child indexes, never descendant page lists
-- new indexes and new or changed entries satisfy the Index Entry Contract
-- pages affected by the change are reachable from `wiki/index.md` directly or through folder indexes
+- the [Wiki Structure](#wiki-structure) rules and the [Index Entry Contract](#index-entry-contract) for affected folders, indexes, and entries
+- stale references and contradictory guidance across pages
 - indexes past the split heuristic (flag only)
-- contradictory guidance across pages
 
-Fix introduced inconsistencies. Report inherited violations; repair or migrate unrelated content only when authorized.
+Fix introduced inconsistencies. Report inherited violations; repair unrelated content only when authorized.

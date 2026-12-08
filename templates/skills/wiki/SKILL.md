@@ -5,7 +5,7 @@ description: "Use to write to a project wiki/: set up, add, update, reorganize, 
 
 # Wiki
 
-Post-review ingest evaluation → conditional ingestion → setup, maintenance, and lint. Paths refer to the identified project, not an unrelated cwd. The wiki exists to eliminate exploration or narrow it to relevant context.
+Writes the project wiki: ingest after reviewed work, setup, maintenance, and lint. Paths refer to the identified project, not an unrelated cwd. The wiki exists to eliminate exploration or narrow it to relevant context.
 
 ## Principle
 
@@ -15,7 +15,7 @@ Post-review ingest evaluation → conditional ingestion → setup, maintenance, 
 
 Edits are allowed only on an explicit wiki request, the main session's post-review Learn step, or a delegated handoff whose scope includes the wiki; otherwise subagents at most return one `Durable discovery:` line. On the Learn path, write in one consolidated pass at the end of the work; never piecemeal during it.
 
-Before any ingest evaluation, read and apply [references/ingest.md](references/ingest.md) in full; its HARD-GATE makes evaluation mandatory once entered. Before any wiki edit, apply [references/maintenance.md](references/maintenance.md).
+Before any ingest evaluation, read and apply [references/ingest.md](references/ingest.md) in full. Before any wiki edit, apply [references/maintenance.md](references/maintenance.md).
 
 ## Boundaries
 
