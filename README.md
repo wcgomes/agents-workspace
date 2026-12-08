@@ -4,19 +4,19 @@
 
 **You ask. Your assistant does the work, delegates what earns it, and checks the result.**
 
-[Quick Start](#quick-start) · [How it works](#how-it-works) · [Use cases](#one-workflow-different-domains) · [Installation](#installation-reference)
+[Quick Start](#quick-start) · [How it works](#how-it-works) · [Installation](#installation-reference)
 
 </div>
 
-Describe the outcome. Agents Workspace guides your AI assistant through research, design, writing, data analysis, software, and engineering work: it does most of the work itself with a focused context, hands noisy research and large self-contained parts to subagents, and has a fresh reviewer check the result.
+Describe the outcome. Agents Workspace gives your AI assistant one way of working for anything with a result you can check, from a code change to a market report or a launch plan: it does most of the work itself with a focused context, hands noisy research and large self-contained parts to subagents, and has a fresh reviewer check non-trivial results. Expertise for each field comes from your own skills, which the assistant and its subagents load as needed, not from a roster of specialist agents.
 
-It distributes reusable skills and instructions, not a separate runtime. Your AI tool supplies the models, tools, and subagent execution; the policy [routes each subagent's model and effort](#model-routing) by task type.
+It distributes reusable skills and instructions, not a separate runtime. Your AI tool supplies the models, tools, and subagent execution; the instructions [pick each subagent's model and effort](#model-routing) by task type.
 
 ## Quick Start
 
 You need a [target tool](#installer-targets), Bash, `curl`, and `unzip`.
 
-> **Global install:** skills, three agent profiles, and the shared instruction policy (boot policy) go into the selected tools' global configuration, affecting other projects too. The installer downloads current GitHub `main` archives, **even from a local checkout**; it does not install local edits. Review [the script](tools/install.sh) first; remote content can change.
+> **Global install:** skills, three agent profiles, and shared instructions go into the selected tools' global configuration, affecting other projects too. The installer downloads current GitHub `main` archives, **even from a local checkout**; it does not install local edits. Review [the script](tools/install.sh) first; remote content can change.
 
 ```bash
 curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/install.sh | bash
@@ -24,20 +24,20 @@ curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/i
 
 This command targets all detected tools. [Installer options](#installer-options) let you select tools. Agent files you created yourself are never overwritten.
 
-Open a new session with your tool's main assistant and ask for an outcome:
-
-> Review our onboarding flow, fix the main usability issues, and explain what you verified.
+Open a new session with your tool's main assistant and ask for an outcome.
 
 You do not need a wiki or a spec to start.
 
 ## How it works
 
 1. **Your main assistant does the work.** It clarifies the outcome, plans, and executes directly by default. Larger or riskier work starts with a spec you approve.
-2. **It keeps its own context focused.** It delegates only what earns a fresh context: broad research or investigation, a self-contained part too large to carry, parts with a settled design that can run in parallel, and independent review. Each subagent owns its whole part and returns a short summary, so the main assistant plans and integrates with a clean context.
-3. **Work is checked.** Checks run on every change. Fresh reviewers, who never saw how the work was done, check it once at delivery, and earlier only when fixing a mistake later would cost more than reviewing now, such as before an irreversible action or before other work builds on a schema or public interface.
-4. **You decide what matters.** After you approve a plan, the assistant continues without check-ins, records the choices it made for you, and stops only for irreversible, security-sensitive, or outward-facing actions.
+2. **It keeps its own context focused.** It delegates only what earns a fresh context: broad research or investigation, a self-contained part too large to carry, parts that can run in parallel once their decisions are made, and independent review. Each subagent owns its whole part and returns a short summary, so the main assistant plans and integrates with a clean context.
+3. **Work is checked.** Checks run on every change, scaled to risk: when safe, the assistant or a reviewer runs or observes the deliverable in use, because writing tests is not evidence that they ran. Fresh reviewers, who never saw how the work was done, check non-trivial work once at delivery, and earlier only when fixing a mistake later would cost more than reviewing now, such as before an irreversible action or before other work builds on a schema or public interface.
+4. **You decide what matters.** The assistant asks first when scope is unclear or cost unusual. After you approve a plan, it continues without check-ins, records the choices it made for you, and stops only for irreversible, security-sensitive, or outward-facing actions such as publishing or merging. It never drops a requirement to save work, and reports any verification it could not run.
 
 ### Agent profiles
+
+Subagents run under one of three profiles. The main assistant runs under none: it builds and researches itself, loading the same `build` skill as the `builder`.
 
 | Profile | Role |
 |---|---|
@@ -45,34 +45,43 @@ You do not need a wiki or a spec to start.
 | `reviewer` | Checks someone else's work with a fresh context; read-only except running checks |
 | `researcher` | Answers factual questions read-only except running checks, with citations and no recommendations |
 
-Profiles are defined by tools, permissions, and return shape, not by profession. Domain know-how lives in skills that the main assistant and subagents share. See [ADR 0008](wiki/decisions/0008-direct-execution-and-role-profiles.md).
-
-## Checks, not just claims
-
-- **Scale checks to risk.** When safe and proportionate, the assistant or a reviewer runs or observes the deliverable in use. Writing tests is not evidence that they ran.
-- **Keep the work complete.** Less work never means dropping a requirement or safety control. Missing required verification blocks the affected conclusion or action; gaps stay visible.
-- **Get approval when needed.** The assistant asks before work with unclear scope or unusual cost, and stops for destructive, security-sensitive, or outward-facing actions such as publishing or merging.
+Profiles are defined by tools, permissions, and return shape, not by profession; expertise comes from skills, including your own ([why](#why-skills-instead-of-specialist-agents)).
 
 ## Why this design
 
 | | What it does | Why |
 |---|---|---|
 | 🎯 | **One focused main assistant** | Every handoff loses detail, and agents working in parallel make conflicting choices. Most work goes better in one loop. |
-| 🧹 | **Subagents absorb the noise** | Searches, logs, and long output stay out of the main context, so plans stay precise and compaction stays rare. |
-| 🔀 | **Parallel only on settled designs** | Parallel parts share no open decisions; hard decisions are settled before parallel work starts. |
-| 🔍 | **A fresh reviewer, every time** | The one standing delegation: a reviewer who never saw the work catches what its author cannot. |
+| 🧹 | **Subagents absorb the noise** | Searches, logs, and long output stay out of the main context, so plans stay precise and context resets stay rare. |
+| 🔀 | **Parallel only once decisions are made** | Parallel parts share no open decisions; hard decisions are made before parallel work starts. |
+| 🔍 | **A fresh reviewer at delivery** | For non-trivial work, a reviewer who never saw how it was done catches what its author cannot. |
 | 💰 | **The right model for each task** | Cheaper models take mechanical and well-specified work; hard, costly-to-reverse decisions get the strongest. Cost is judged per finished task, not per call. |
 
-Based on guidance from Anthropic and Cognition; see the [research notes](wiki/records/research/20261204-delegation-sources.md).
+Review and delegation still cost time and tokens; savings vary with the task, models, and host tool.
 
-Long command output goes to files, and handoffs pass paths instead of pasted content. Review and delegation still cost time and tokens; savings vary with the task, models, and host tool.
+### Why the main assistant executes, and when it delegates
 
-## One workflow, different domains
+An earlier version delegated every task to specialist subagents. In our own session logs, subagents then made up 86% of the cost, each starting with a median of about 55k tokens of context. Published studies point the same way:
 
-Illustrative requests, not completed case studies:
+- **Parallel subagents rarely pay off when building code.** Building whole repositories, they gained 1–5 points at 2.6–3.8x the cost; at equal cost on randomly drawn tasks, a single agent matched or beat them, with gains mainly on hard tasks ([Lyu et al.](https://arxiv.org/abs/2611.33893)).
+- **Parallel work can hurt.** Claude Code with dynamic parallel subagents lost 24 points on a SWE-bench Verified subset ([Li et al.](https://arxiv.org/abs/2610.10263)).
+- **Extra agents help less once one agent does well.** Past about 45% single-agent accuracy, adding agents tended to make results worse; on a sequential planning benchmark, multi-agent setups lost 39–70% ([Kim et al.](https://arxiv.org/abs/2512.08296)).
+- **Every handoff loses information.** Anthropic's guidance for its platform agents is to fold subagents into the main loop and split by context, not specialty ([Anthropic](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop), [Cognition](https://cognition.com/blog/dont-build-multi-agents)).
 
-- “Draft a launch campaign from this brief, checking product claims and channel requirements.”
-- “Turn these sales figures into a report, reconcile totals, and flag unsupported conclusions.”
+Delegation does pay off in two cases:
+
+- **Broad work with disposable context.** Anthropic's multi-agent research system beat a single agent by 90% on breadth-first research, using about 15x the tokens of a chat ([Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system)); long tasks made of complementary parts also gained ([Li et al.](https://arxiv.org/abs/2610.10263)).
+- **Review.** A review in a fresh context beat a second review in the same context, though not significantly better than a single same-context review ([Song](https://arxiv.org/abs/2603.12123)), and a reviewer weaker than the author made the code worse ([Xiang et al.](https://arxiv.org/abs/2607.21656)). So review runs once, at delivery, on a model no lighter than the work's.
+
+### Why skills instead of specialist agents
+
+Domain know-how lives in skills, including your own, that the main assistant and subagents share; we favor one general agent that loads the right expertise over a roster of specialists. The evidence is indirect:
+
+- Specialist personas did not reliably improve factual accuracy ([Wharton](https://arxiv.org/abs/2512.05858)).
+- Curated skills raised task success from 24% to 41% across 11 domains, least in software engineering ([SkillsBench](https://arxiv.org/abs/2602.12670), v1).
+- Anthropic engineers argue for packaging domain expertise as skills instead of rebuilding an agent per domain ([Don't Build Agents, Build Skills Instead](https://ai.engineer/talks/agent-skills)).
+
+Most of these studies are small, and some were read only in part; the [research notes](wiki/records/research/20261204-delegation-sources.md) list each source with its caveats, and the [design decision record](wiki/decisions/0008-direct-execution-and-role-profiles.md) explains the choice.
 
 ## Optional project knowledge
 
@@ -81,7 +90,7 @@ Illustrative requests, not completed case studies:
 
 ## Model routing
 
-The [orchestration skill](templates/skills/orchestrate/SKILL.md#routing) sets model and effort on every subagent dispatch, and the boot policy requires it even when that skill is not loaded; agent profiles carry none. Work maps to light, standard, or deep tiers in the main assistant's model family, with medium effort by default:
+The [orchestration skill](templates/skills/orchestrate/SKILL.md#routing) sets model and effort on every subagent dispatch, and the shared instructions require it even when that skill is not loaded; agent profiles carry none. Work maps to light, standard, or deep tiers in the main assistant's model family, with medium effort by default:
 
 | Family | Light | Standard | Deep |
 |---|---|---|---|
@@ -138,7 +147,12 @@ These are installer destinations, not an end-to-end compatibility guarantee.
 
 `$GROK_HOME` overrides Grok's base directory; `$CODEX_HOME` overrides Codex's boot-policy and agent directories, not its skills path.
 
-Host limits: Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list (older versions may ignore it); Copilot limits `researcher` to read and search tools, so there it cannot run checks; send check runs to a `builder` told not to edit. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
+<details>
+<summary>Host limits</summary>
+
+Claude Code blocks nested subagents and edits for read-only profiles, and preloads each profile's skill; OpenCode 2 denies edits to `reviewer` and `researcher` through a `permissions` list (older versions may ignore it); Copilot limits `researcher` to read and search tools, so there it cannot run checks; send check runs to a `builder` told not to edit. Codex cannot make a custom agent read-only, and Grok documents no agent fields, so there the rule rests on the profile and boot policy text.
+
+</details>
 
 ### Removing everything
 
@@ -154,9 +168,14 @@ Then remove:
 curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/uninstall.sh | bash
 ```
 
-Codex copies of earlier Agency agents (`~/.codex/agents/*.toml`) carry no marker; remove them by name.
+<details>
+<summary>Upgrading from an earlier version</summary>
 
 To upgrade cleanly from an earlier version, including one with The Agency's catalog, uninstall and then run the [Quick Start](#quick-start) command. Reinstalling alone never deletes old Agency agents and leaves files removed from skills in place unless the installer lists them as retired.
+
+Codex copies of earlier Agency agents (`~/.codex/agents/*.toml`) carry no marker; remove them by name.
+
+</details>
 
 ### Using local edits
 
