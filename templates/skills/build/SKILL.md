@@ -22,6 +22,7 @@ Rules that stop or bound the work come first; follow them even after context com
 
 - **Defects:** reproduce first, find the cause, then fix. Add a check that would have caught it when proportionate.
 - **Small verified steps:** change, then run the narrowest relevant check, then continue. When the contract is known, write or update the test first and watch it fail.
+- **Honest checks:** when a check fails, fix the deliverable, not the check. Weaken, skip, or remove a test only when the test is wrong or the contract changed, and report each one with its reason; a check edited until it passes proves nothing.
 - **Full verification before done:** run the project's relevant suite and checks, not only the new test, unless the handoff limits checks to its scope. Report every failure by name, including pre-existing ones.
 - **Observable behavior:** when safe and proportionate, run or observe the deliverable in use; cover the normal path, relevant edge cases, and controls for identified critical risks.
 - **Pass paths:** never paste large diffs or files into messages or reports.

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-08). Amends [ADR 0001](0001-adopt-spec-driven-development.md) (when specs apply), [ADR 0008](0008-direct-execution-and-role-profiles.md) (review and dispatch guard), [ADR 0010](0010-tier-aware-delegation.md) (cost sentence location), [ADR 0006](0006-single-wiki-skill-and-retired-skills.md) (`skill-builder` retired), and [ADR 0011](0011-review-attention-and-orchestrate-disclosure.md) (lens counting; reviewer model floor).
+Accepted (2026-12-08). Amends [ADR 0001](0001-adopt-spec-driven-development.md) (when specs apply), [ADR 0008](0008-direct-execution-and-role-profiles.md) (review and dispatch guard), [ADR 0010](0010-tier-aware-delegation.md) (cost sentence location), [ADR 0006](0006-single-wiki-skill-and-retired-skills.md) (`skill-builder` retired), and [ADR 0011](0011-review-attention-and-orchestrate-disclosure.md) (lens counting; reviewer model floor). Amended (2026-12-20) by [ADR 0013](0013-honest-checks-and-agreed-verification.md): Needs-alignment work also agrees the checks that will prove the outcome.
 
 ## Context
 

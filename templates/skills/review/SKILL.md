@@ -20,7 +20,7 @@ The deliverable or diff path, scope, done criteria, constraints, `Contract ref:`
 
 1. **Cheapest check first:** scope fit, simplicity, reuse of existing resources. If it fails badly, report that and stop.
 2. **Correctness:** walk the change against each done criterion and contract clause. Trace changed behavior to its callers and edge cases.
-3. **Evidence:** run the relevant checks, and run or observe the deliverable when safe and proportionate. A test that exists but did not run is missing evidence.
+3. **Evidence:** run the relevant checks, and run or observe the deliverable when safe and proportionate. A test that exists but did not run is missing evidence. A test the change weakened, skipped, or removed needs a reason the brief supports (a changed contract or a wrong test); without one it is a finding.
 4. **Contract verification:** when the contract or its governing instructions define a verification procedure, run it as part of the review.
 5. **Lenses:** for each lens the handoff names, read only its file in `references/lenses/` (`security`, `data`, `performance`, `verification`, `experience`, `spec-readiness`). A lens narrows attention; the hard rules and evidence standard still apply.
 
