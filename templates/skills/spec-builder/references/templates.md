@@ -79,8 +79,9 @@ Readiness: `analyze` must pass before implementation; review runs `verify` again
 - <task id> produces <exact signature, schema, or file> consumed by <task id>
 
 ## 1. <phase>
-- [ ] 1.1 <task> [P] (path: file.ext) (executor: builder, tier: standard)
-- [ ] 1.2 <task> (path: file.ext) (executor: main)
+- [ ] 1.1 <task> [P] (path: file.ext) (executor: builder, tier: scoped)
+- [ ] 1.2 <task> (path: file.ext) (executor: builder, tier: standard, effort: raised; open decision: <decision>)
+- [ ] 1.3 <task> (path: file.ext) (executor: main)
 
 ## Checkpoint
 - [ ] verify <scenario from spec.md>

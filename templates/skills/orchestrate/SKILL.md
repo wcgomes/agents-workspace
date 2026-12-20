@@ -20,11 +20,11 @@ Delegate only under the boot policy's delegation criteria (Execute directly by d
 
 | Situation | Executor |
 |---|---|
-| Find every use of a symbol across a large codebase | `researcher`, light, `low` |
+| Find every use of a symbol across a large codebase | `researcher`, light |
 | Run a long suite and triage many failures, returning the failing tests with cited error output | `researcher`, light |
-| Rename across many files once the decision is made, reading and editing each one | `builder`, light |
-| Implement a settled design across many files, with long check output | `builder`, standard |
-| Investigate an unknown-cause bug that spans several components, returning the cause with cited evidence | `researcher`, deep (`builder` told not to fix, if it must add temporary instrumentation) |
+| Rename across many files once the decision is made, reading and editing each one | `builder`, scoped |
+| Implement a settled design across many files, with long check output | `builder`, scoped |
+| Investigate an unknown-cause bug that spans several components, returning the cause with cited evidence | `researcher`, standard, raised effort (`builder` told not to fix, if it must add temporary instrumentation) |
 | Fix a bug just diagnosed in this conversation | main |
 | Edit a few files already read | main |
 | Make a design decision with the user | main |
@@ -32,7 +32,7 @@ Delegate only under the boot policy's delegation criteria (Execute directly by d
 ### Splitting
 
 - **Split by context, not specialty.** One agent owns a part end to end (implementation, tests, docs) and returns a short summary. A cheaper tier takes a whole self-contained part, never writing the tests or docs for work another agent does. Steps that wait on each other's results stay with one agent; cut only at a stable point (checks pass, part done, committed).
-- **Parallel parts take settled designs.** Each action carries implicit decisions, and parallel agents deciding open questions build parts that conflict. Parallel parts share no open decisions; a part with an open deep decision runs with no other part in flight, and parts that depend on that decision start once it is settled.
+- **Parallel parts take settled designs.** Each action carries implicit decisions, and parallel agents deciding open questions build parts that conflict. Parallel parts share no open decisions; a part with an open costly design decision (see [Routing](#routing)) runs with no other part in flight, and parts that depend on that decision start once it is settled.
 - **One subagent, one scope.** A new scope gets a new subagent. Fix rounds for a scope go back to its builder; if the host cannot continue it, a new builder gets the original handoff, the open findings, and the report file, if any.
 - **Outgrown work.** If work you are doing outgrows its estimate, stop at a stable point, record progress, and delegate the rest.
 
@@ -93,18 +93,27 @@ Profiles carry no model or effort. Never change your own model. If the tool cann
 
 | Tier | Use for |
 |---|---|
-| light | search/locate, read and summarize, extraction, running tests and triaging logs, already-specified mechanical edits |
-| standard | default: implementation, writing tests, other debugging (reviews follow the **Review** rule below) |
-| deep | design decisions with a high, hard-to-reverse cost of error: public contract, data migration, security design, concurrency design; investigating a bug whose cause is unknown and spans several components (the fix, once the cause is known, is classified on its own) |
+| light | reading and running only, with mechanically verifiable done criteria: search/locate, read and summarize, extraction, running tests and triaging logs |
+| scoped | implementation whose decisions are all settled (a reader without this conversation could build it from the handoff), with its tests: a plan or spec task, a bug fix whose cause is known, already-specified mechanical edits |
+| standard | default: implementation with open local choices, with its tests; debugging; reviews (which follow the **Review** rule below) |
 
-Models (light / standard / deep) by the main session's family: Claude → Haiku / Sonnet / Opus; OpenAI → Luna / Terra / Sol; Gemini → Hydrogen / Neon / Carbon; other → keep current. Unless the user asks, no provider switch, tier above deep, or fast/pro variant.
+Models and start effort by the main session's family:
 
-- **Selection:** when in doubt, standard. Light only when done criteria are mechanically verifiable and no implementation decisions remain. Weigh cost per completed task, not per call: a cheaper tier that likely needs a retry is not cheaper. Deep only when the task meets a deep criterion (name it in the handoff), on escalation, when the user asks, or when the **Review** rule below requires it.
-- **Effort:** `medium` by default; `low` for search/locate only; `high` for reviews (`medium` for a small change, reviewed by one reviewer without lenses) and for hard or high-impact implementation whose design is already decided (shared libs, cross-app changes, critical flows), with the reason in the handoff.
+| Family | light | scoped | standard | Above standard (user's choice only) |
+|---|---|---|---|---|
+| Claude | Haiku, `medium` | Sonnet, `medium` | Opus, `medium` | Fable, `high` |
+| OpenAI | Luna, `high` | Terra, `medium` | Sol, `medium` | Astra, `medium` |
+| Gemini | Helium, `low` | Helium, `high` | Neon, `high` | Carbon, `medium` |
+| other | current, `low` | current, `medium` | current, `high` | — |
+
+Unless the user asks, no provider switch, model above standard, or fast/pro variant. Other families keep the current model and set tiers by effort alone. If the host does not offer a tier's model, use the next tier up that it offers, at that tier's start effort; if it offers none, keep the current model and note it in your report. Start effort differs by model, so the rules below move it in levels, never to a fixed value; a model's highest level stands in for any level above it.
+
+- **Selection:** when in doubt, standard. Light only when the subagent edits nothing and its done criteria are mechanically verifiable; scoped only when no implementation decision remains. Weigh cost per completed task, not per call: a cheaper tier that likely needs a retry is not cheaper.
+- **Effort:** start at the table's effort. Raise one level (never more at dispatch, whatever the number of reasons), with the reason in the handoff, for reviews (except a small change reviewed by one reviewer without lenses), for a design decision with a high, hard-to-reverse cost of error (public contract, data migration, security design, concurrency design), for investigating a bug whose cause is unknown and spans several components (the fix, once the cause is known, is classified on its own), and for hard or high-impact implementation whose design is already decided (shared libs, cross-app changes, critical flows).
 - **Small change:** all hold: Standard route; at most one production file; no concurrency, public API, security, data, contract, migration, or user-facing behavior; no unverified assumption. If in doubt, it is not small.
-- **Overrides:** user in chat > a `## Model routing` section in the project's or user's instruction file, outside the managed block (counts as the user asking; project wins) > these defaults; unspecified parts fall back. Offer once to record a lasting chat override there.
-- **Retry** on failure or `BLOCKED`: if the handoff lacked context, fix it and retry on the same model and effort. Otherwise raise effort (max `high`) if it was close; move up one tier if it misread or effort is already `high` (at deep, raise effort). At deep with `high`, stop and report `BLOCKED`. If the next step would map to your own model, take the work back unless a boot-policy delegation criterion still applies; independent review always does.
-- **Review** on a model no weaker than the strongest one that did the work: the main session's model for work it did, or a builder's final tier after any escalation; never light. A weaker reviewer lowers a stronger author's results, and reviews are rare enough (once per delivery) to afford it.
+- **Overrides:** user in chat > a `## Model routing` section in the project's or user's instruction file, outside the managed block (counts as the user asking; project wins) > these defaults; unspecified parts fall back, and a model named without an effort starts at its own start effort in the table (or the tier's, if the table does not list it). Offer once to record a lasting chat override there.
+- **Retry** on failure or `BLOCKED`: if the handoff lacked context, fix it and retry on the same model and effort. Otherwise, below standard, raise effort one level if it was close, no retry has raised it yet, and the model has a higher level; else move up one tier at its start effort. At standard, raise effort one level at a time up to `xhigh` (or the model's highest level); there, stop and report `BLOCKED`. If the next step would map to your own model, take the work back unless a boot-policy delegation criterion still applies; independent review always does.
+- **Review** on a model no weaker than the strongest one that did the work: the main session's model for work it did (a model above standard included), or a builder's final tier after any escalation; never light. A weaker reviewer lowers a stronger author's results, and reviews are rare enough (once per delivery) to afford it.
 
 ## Plans with several tasks
 

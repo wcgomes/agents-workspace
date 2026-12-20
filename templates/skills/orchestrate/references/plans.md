@@ -2,7 +2,7 @@
 
 Read before executing, continuing, or resuming a plan with several tasks or subagents.
 
-Use the plan's executor and tier marks when present; otherwise mark each task from what you already know, without further reading:
+Use the plan's executor, tier, and effort marks when present (a legacy `deep` tier reads as `standard` with `effort: raised`); otherwise mark each task from what you already know, without further reading:
 
 | Signal | Executor |
 |---|---|

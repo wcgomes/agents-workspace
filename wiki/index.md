@@ -27,6 +27,7 @@
 - [ADR 0011: Review Attention and Orchestrate Disclosure](decisions/0011-review-attention-and-orchestrate-disclosure.md) — review, lenses, attention, orchestrate, plans — Records lens and part splits, independent review, and moving plan machinery to a reference.
 - [ADR 0012: Lean, Intent-First Instructions](decisions/0012-lean-intent-first-instructions.md) — intent, alignment, review, size, retired — Records intent clause, proportional review, spec scope, and skill-builder retirement.
 - [ADR 0013: Honest Checks and Agreed Verification](decisions/0013-honest-checks-and-agreed-verification.md) — tests, verification, alignment, environment — Records test-integrity rule, agreed checks, and the intent-versus-environment boundary.
+- [ADR 0014: Three Tiers and Per-Model Effort](decisions/0014-three-tiers-and-per-model-effort.md) — routing, tiers, models, effort — Records light, scoped, standard tiers and per-model start effort.
 
 ## Records
 - [Records](records/index.md) — records, research, sources — Date-bound artifacts such as research that informed decisions.

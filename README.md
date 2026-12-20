@@ -90,23 +90,29 @@ Most of these studies are small, and some were read only in part; the [research 
 
 ## Model routing
 
-The [orchestration skill](templates/skills/orchestrate/SKILL.md#routing) sets model and effort on every subagent dispatch, and the shared instructions require it even when that skill is not loaded; agent profiles carry none. Work maps to light, standard, or deep tiers in the main assistant's model family, with medium effort by default:
+The [orchestration skill](templates/skills/orchestrate/SKILL.md#routing) sets model and effort on every subagent dispatch, and the shared instructions require it even when that skill is not loaded; agent profiles carry none. Work maps to three tiers in the main assistant's model family:
 
-| Family | Light | Standard | Deep |
-|---|---|---|---|
-| Claude | Haiku | Sonnet | Opus |
-| OpenAI | Luna | Terra | Sol |
-| Gemini | Hydrogen | Neon | Carbon |
+- **light:** reading and running only, with mechanically checkable results (search, summaries, extraction, test triage).
+- **scoped:** implementation whose decisions are already made (a plan or spec task, a fix whose cause is known).
+- **standard:** the default for everything else, including reviews; costly design decisions and hard investigations get one effort level more.
 
-Other families keep the current model. The main assistant's own model never changes. Tiers above deep and fast/pro variants are used only when you ask; a `## Model routing` section in your instruction file counts as asking.
+| Family | Light | Scoped | Standard | Above standard |
+|---|---|---|---|---|
+| Claude | Haiku, `medium` | Sonnet, `medium` | Opus, `medium` | Fable, `high` |
+| OpenAI | Luna, `high` | Terra, `medium` | Sol, `medium` | Astra, `medium` |
+| Gemini | Helium, `low` | Helium, `high` | Neon, `high` | Carbon, `medium` |
+
+The start efforts follow each provider's guidance for agentic work; [official references](wiki/records/research/20261220-model-provider-guidance.md) lists the sources. Other families keep the current model and vary only effort (`low`, `medium`, `high`). If your tool does not offer a tier's model, the next tier up that it offers is used. Models above standard and fast/pro variants are used only when you ask; a `## Model routing` section in your instruction file counts as asking.
+
+**Main assistant model.** The main assistant's own model never changes: you choose it. Run it on your family's standard model (Opus, Sol, Neon) or above. It plans, integrates, and does most work itself, and routing, retries, and the reviewer floor assume it is at least as strong as the standard tier. Choose the model above standard (Fable, Astra, Carbon) for sessions that need it: hours-long autonomous work, multistep research, or tasks where the standard model at its highest effort falls short. Per token it costs more (Fable 2x Opus, Astra 4x Sol, Carbon about 1.3x Neon), reviews of its work run on it too, and access can depend on your plan or data-retention terms.
 
 To override, tell the assistant in chat, or add a `## Model routing` section to the project's instruction file (e.g., `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) or to your global instruction file outside the managed block; the project section wins:
 
 ```markdown
 ## Model routing
 
-- standard: Opus, effort high
-- light: Sonnet
+- standard: Fable
+- light: Sonnet, effort high
 ```
 
 Chat instructions win over this section; anything it omits uses the defaults. The assistant offers once to record a lasting chat override there. For Copilot, keep overrides out of its dedicated instructions file, which reinstalling replaces in full.
