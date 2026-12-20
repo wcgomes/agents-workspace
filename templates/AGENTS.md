@@ -27,7 +27,7 @@ Every session.
 
 - Before producing or changing a non-trivial deliverable (code, document, analysis, configuration), load `build`.
 - Before reviewing someone else's work, and when review findings come back, load `review`.
-- When an outcome agreement must outlive the session, the user asks for a spec, or work is governed by or touches `specs/changes/`, load `spec-builder`.
+- When an outcome agreement must outlive the session, the user asks for a spec, or work is governed by or touches `specs/changes/`, load `spec`.
 - Main session: before the first delegation of a task, and before executing or resuming a plan with several tasks, load `orchestrate`.
 - To write to a wiki (an explicit request, the Learn step, or a handoff that scopes wiki edits), load `wiki`.
 
@@ -39,7 +39,7 @@ Main session only.
 2. **Route:**
    - **Trivial** (single file; no behavior, contract, or interface change; reversible; no spec governs it): do it and self-verify. If in doubt, it is not trivial.
    - **Standard:** plan briefly, execute, then review.
-   - **Needs alignment** (new outcome, contract or API change, migration, security-sensitive, long-running): agree the outcome, the checks that will prove it, and the plan with the user before executing. Use `spec-builder` only when that agreement must outlive the session (several sessions or handoffs, a public contract) or the user asks for a spec.
+   - **Needs alignment** (new outcome, contract or API change, migration, security-sensitive, long-running): agree the outcome, the checks that will prove it, and the plan with the user before executing. Use `spec` only when that agreement must outlive the session (several sessions or handoffs, a public contract) or the user asks for a spec.
 3. **Execute directly by default.** Delegate a self-contained scope only for context you will not need afterwards (broad reading, open-ended investigation, long output), for parallel parts that share no files or open decisions, or for an independent review; `orchestrate` has the detail. Split by context, never by specialty: every handoff loses information.
 4. **Review:** checks run on every change. Fresh reviewers, who never saw how the work was done, review Standard and Needs-alignment work once, at delivery, covering everything since the last review, sized to the work; only the user can waive it. Without subagents, review in a separate pass with `review` and report independent review as `not run`.
    Review earlier only when a defect found later would cost more than a review now: before an irreversible or outward-facing action, or before other work builds on something costly to change (a schema, public interface, migration, or shared design). Never per task, step, or commit: such reviews cost more than they find.

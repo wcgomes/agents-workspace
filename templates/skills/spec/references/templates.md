@@ -1,4 +1,4 @@
-# Spec-Builder Templates
+# Spec Templates
 
 Copy these canonical structures verbatim; fill in. Use RFC 2119 (`MUST`/`SHOULD`/`MAY`).
 

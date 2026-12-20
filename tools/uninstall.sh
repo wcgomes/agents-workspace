@@ -15,7 +15,7 @@
 
 set -uo pipefail
 
-SKILLS=(build review orchestrate spec-builder wiki skill-builder wiki-query)
+SKILLS=(build review orchestrate spec wiki spec-builder skill-builder wiki-query)
 AGENT_MARKERS="agents-workspace:agent|agents-workspace-specialist:start"
 MARKER_START="<!-- agents-workspace:start -->"
 MARKER_END="<!-- agents-workspace:end -->"

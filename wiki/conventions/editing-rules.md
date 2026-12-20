@@ -30,7 +30,7 @@ When the user asks to modify, update, fix, or create a skill, they mean the sour
 ```
 ~/.config/opencode/skills/orchestrate/SKILL.md   ← DO NOT EDIT
 ~/.config/opencode/skills/wiki/SKILL.md           ← DO NOT EDIT
-~/.config/opencode/skills/spec-builder/SKILL.md   ← DO NOT EDIT
+~/.config/opencode/skills/spec/SKILL.md           ← DO NOT EDIT
 ```
 
 **Why:** `install.sh` overwrites these files.

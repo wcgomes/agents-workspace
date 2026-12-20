@@ -35,6 +35,7 @@ AGENT_MARKER="agents-workspace:agent"
 RETIRED_PATHS=(
   wiki-query
   skill-builder
+  spec-builder
   orchestrate/references/effort.md
   orchestrate/references/team-templates.md
   orchestrate/references/confirmation.md

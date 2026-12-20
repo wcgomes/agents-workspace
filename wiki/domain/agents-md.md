@@ -62,7 +62,7 @@ Project-local instruction files are **not** modified by `install.sh`. Users may 
 - **How to Read This Policy** — rules state intent and defaults; follow the purpose over a literal reading and record a ruling, except on safety and outward-action gates, user confirmations a skill requires, and independent review ([ADR 0012](../decisions/0012-lean-intent-first-instructions.md)).
 - **Session Roles** — main session vs subagent; the `Session type: DELEGATED` control line.
 - **Working Defaults** — always-on discipline for every session, including checks, lean context, and skill-free wiki reading when the project has a root `wiki/` ([ADR 0009](../decisions/0009-skill-free-wiki-reading.md)).
-- **Skills** — when to load `build`, `review`, `spec-builder`, `orchestrate`, and `wiki`.
+- **Skills** — when to load `build`, `review`, `spec`, `orchestrate`, and `wiki`.
 - **Main Session** — context → route (trivial, standard, needs alignment; specs only when the agreement must outlive the session) → execute directly by default → review (always independent, sized to the work, waivable only by the user) → Learn → deliver; a dispatch guard that holds without `orchestrate`.
 - **Autonomy** — continue after plan approval and stop only for listed actions.
 - **Subagent Rules**, **Communication**, **Instruction Priority**. Without subagent support, the review step runs as a separate self-review pass and reports independent review as `not run`.

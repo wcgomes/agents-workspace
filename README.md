@@ -60,7 +60,7 @@ Profiles are defined by tools, permissions, and return shape, not by profession 
 ### Optional project knowledge
 
 - **Wiki:** ask to initialize one; installation never creates it. Agents read it without a skill; the [wiki skill](templates/skills/wiki/SKILL.md) handles writing and maintenance.
-- **Specs:** [spec builder](templates/skills/spec-builder/SKILL.md) manages plans under `specs/`, with your confirmation before creation.
+- **Specs:** [spec](templates/skills/spec/SKILL.md) manages plans under `specs/`, with your confirmation before creation.
 
 ## Model routing
 

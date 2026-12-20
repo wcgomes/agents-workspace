@@ -1,9 +1,9 @@
 ---
-name: spec-builder
+name: spec
 description: "Use when the user wants an outcome agreement recorded as a durable spec before execution, or works on an existing specs/changes/<id>/. Covers proposing, clarifying, planning, analyzing, verifying, evolving, and archiving specs/ proposals, outcome specs, and task plans. Typical cases are agreements that must outlive the session: public API/contract changes, migrations, and work spanning multiple sessions or handoffs. Maintains spec artifacts only; does not dispatch implementation. Not for trivial fixes, exploratory spikes, or alignment a short plan in the conversation settles."
 ---
 
-# Spec-Builder
+# Spec
 
 Durable outcome contracts: **WHAT/WHY**, not execution **HOW**.
 

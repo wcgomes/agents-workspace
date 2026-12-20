@@ -28,6 +28,7 @@
 - [ADR 0012: Lean, Intent-First Instructions](decisions/0012-lean-intent-first-instructions.md) — intent, alignment, review, size, retired — Records intent clause, proportional review, spec scope, and skill-builder retirement.
 - [ADR 0013: Honest Checks and Agreed Verification](decisions/0013-honest-checks-and-agreed-verification.md) — tests, verification, alignment, environment — Records test-integrity rule, agreed checks, and the intent-versus-environment boundary.
 - [ADR 0014: Three Tiers and Per-Model Effort](decisions/0014-three-tiers-and-per-model-effort.md) — routing, tiers, models, effort — Records light, scoped, standard tiers and per-model start effort.
+- [ADR 0015: Rename spec-builder to spec](decisions/0015-rename-spec-builder-to-spec.md) — spec, skills, naming, retired — Records the spec skill rename and retired old name.
 
 ## Records
 - [Records](records/index.md) — records, research, sources — Date-bound artifacts such as research that informed decisions.
