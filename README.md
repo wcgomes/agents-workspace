@@ -119,7 +119,7 @@ Reinstalling updates the shared policy, overwrites matching skill files and the 
 
 | Flag | Description |
 |---|---|
-| `--claude`, `--codex`, `--copilot`, `--grok`, `--opencode` | Select target tools. |
+| `--antigravity`, `--claude`, `--codex`, `--copilot`, `--grok`, `--opencode` | Select target tools. |
 | `--all` | Select all detected tools; the noninteractive default. |
 | `--list` | Download and list skills without installing. |
 | `--help`, `-h` | Show help without downloading archives. |
@@ -130,7 +130,7 @@ For example, select OpenCode only:
 curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/install.sh | bash -s -- --opencode
 ```
 
-An interactive terminal run without flags offers a selection menu; explicit tool flags or `--all` bypass it. Antigravity uses `--all` detection; there is no dedicated flag.
+An interactive terminal run without flags offers a selection menu; explicit tool flags or `--all` bypass it.
 
 ### Installer targets
 
@@ -138,7 +138,7 @@ These are installer destinations, not an end-to-end compatibility guarantee.
 
 | Tool | Skills | Agent profiles | Boot policy |
 |---|---|---|---|
-| Antigravity | `~/.gemini/antigravity/skills/` | `~/.gemini/config/agents/<name>.md` | `~/.gemini/GEMINI.md` |
+| Antigravity | `~/.gemini/config/skills/` | `~/.gemini/config/agents/<name>.md` | `~/.gemini/GEMINI.md` |
 | Claude Code | `~/.claude/skills/` | `~/.claude/agents/<name>.md` | `~/.claude/CLAUDE.md` |
 | Codex | `~/.agents/skills/` | `~/.codex/agents/<name>.toml` | `~/.codex/AGENTS.md` |
 | Copilot | `~/.copilot/skills/` | `~/.copilot/agents/<name>.agent.md` | `~/.copilot/instructions/agents-workspace.instructions.md` |

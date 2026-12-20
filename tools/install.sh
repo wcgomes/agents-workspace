@@ -13,7 +13,7 @@
 # overwrite an agent file that this installer did not create.
 #
 # Usage:
-#   ./install.sh [--claude|--codex|--copilot|--grok|--opencode|--all] [--list] [--help]
+#   ./install.sh [--antigravity|--claude|--codex|--copilot|--grok|--opencode|--all] [--list] [--help]
 #
 # Install directly:
 #   curl -sL https://raw.githubusercontent.com/wcgomes/agents-workspace/main/tools/install.sh | bash
@@ -63,6 +63,7 @@ usage() {
 Usage: install.sh [options]
 
 Options:
+  --antigravity       Install only for Antigravity
   --claude            Install only for Claude Code
   --codex             Install only for Codex
   --copilot           Install only for Copilot
@@ -88,6 +89,7 @@ Global boot policy destinations:
 Examples:
   install.sh              # Interactive mode
   install.sh --all         # Install to all detected tools
+  install.sh --antigravity # Install only for Antigravity
   install.sh --claude      # Install only for Claude Code
   install.sh --list         # List available skills
 
@@ -100,7 +102,7 @@ EOF
 detect_opencode()    { [[ -d "${HOME}/.config/opencode" ]] || command -v opencode >/dev/null 2>&1; }
 detect_claude()      { [[ -d "${HOME}/.claude" ]] || command -v claude >/dev/null 2>&1; }
 detect_copilot()    { [[ -d "${HOME}/.copilot" ]] || command -v code >/dev/null 2>&1; }
-detect_antigravity(){ [[ -d "${HOME}/.gemini/antigravity" ]] || command -v gemini >/dev/null 2>&1; }
+detect_antigravity(){ [[ -d "${HOME}/.gemini/antigravity" || -d "${HOME}/.gemini/antigravity-cli" || -d "${HOME}/.gemini/config" ]] || command -v agy >/dev/null 2>&1 || command -v gemini >/dev/null 2>&1; }
 detect_grok()        { [[ -d "${GROK_HOME:-$HOME/.grok}" ]] || command -v grok >/dev/null 2>&1; }
 detect_codex()       { [[ -d "$(codex_home)" ]] || command -v codex >/dev/null 2>&1; }
 
@@ -121,7 +123,7 @@ tool_label() {
     opencode)    printf "%-12s  %s" "OpenCode"    "~/.config/opencode/skills"     ;;
     claude)      printf "%-12s  %s" "Claude Code"  "~/.claude/skills"              ;;
     copilot)     printf "%-12s  %s" "Copilot"     "~/.copilot/skills"            ;;
-    antigravity) printf "%-12s  %s" "Antigravity"  "~/.gemini/antigravity/skills"   ;;
+    antigravity) printf "%-12s  %s" "Antigravity"  "~/.gemini/config/skills"        ;;
     grok)        printf "%-12s  %s" "Grok Build"   "~/.grok/skills"                ;;
     codex)       printf "%-12s  %s" "Codex"       "~/.agents/skills"              ;;
   esac
@@ -338,6 +340,7 @@ render_agent() {
         printf 'name: %s\n' "$name"
         printf 'description: %s\n' "$(yaml_sq "$description")"
         printf '%s\n' 'subagent: true'
+        printf '%s\n' 'mainAgent: false'
         ;;
       grok)
         printf 'name: %s\n' "$name"
@@ -477,7 +480,7 @@ install_copilot_ours() {
 
 install_antigravity_ours() {
   local src="$1"
-  local dest_base="${HOME}/.gemini/antigravity/skills"
+  local dest_base="${HOME}/.gemini/config/skills"
   local count=0
   mkdir -p "$dest_base"
   remove_retired_paths "$dest_base"
@@ -646,6 +649,7 @@ main() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
+      --antigravity) selected_tools+=("antigravity"); shift ;;
       --opencode)    selected_tools+=("opencode");    shift ;;
       --claude)      selected_tools+=("claude");       shift ;;
       --copilot)     selected_tools+=("copilot");     shift ;;
@@ -720,7 +724,7 @@ main() {
   if [[ ${#selected_tools[@]} -eq 0 ]]; then
     err "No tools selected or detected."
     echo ""
-    info "Run with --claude, --codex, --copilot, --grok, --opencode, or --all to force install."
+    info "Run with --antigravity, --claude, --codex, --copilot, --grok, --opencode, or --all to force install."
     info "Available tools: ${ALL_TOOLS[*]}"
     exit 1
   fi
@@ -819,7 +823,7 @@ main() {
         ;;
       antigravity)
         count="$our_count_antigravity"
-        dest="~/.gemini/antigravity/skills/"
+        dest="~/.gemini/config/skills/"
         ;;
       grok)
         count="$our_count_grok"

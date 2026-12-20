@@ -87,7 +87,7 @@ Skills load on demand, in three stages:
 
 | Platform | Skills Path | Agents Path |
 |---|---|---|
-| Antigravity | `~/.gemini/antigravity/skills/` | `~/.gemini/config/agents/` |
+| Antigravity | `~/.gemini/config/skills/` | `~/.gemini/config/agents/` |
 | Claude Code | `~/.claude/skills/` | `~/.claude/agents/` |
 | Codex | `~/.agents/skills/` | `${CODEX_HOME:-~/.codex}/agents/` |
 | Copilot | `~/.copilot/skills/` | `~/.copilot/agents/` |

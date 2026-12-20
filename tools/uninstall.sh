@@ -61,7 +61,8 @@ done
 
 # 1. Skills shipped by this project.
 for d in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.copilot/skills" \
-         "$HOME/.gemini/antigravity/skills" "$GROK/skills" "$HOME/.config/opencode/skills"; do
+         "$HOME/.gemini/config/skills" "$HOME/.gemini/antigravity/skills" \
+         "$GROK/skills" "$HOME/.config/opencode/skills"; do
   for s in "${SKILLS[@]}"; do
     [[ -e "$d/$s" && ! -L "$d/$s" ]] && remove "$d/$s"
   done

@@ -28,7 +28,7 @@ Even when run from a local clone, **local WIP is not installed**. For local test
 
 | Tool | Destination | Host-enforced fields |
 |---|---|---|
-| Antigravity | `~/.gemini/config/agents/<name>.md` | `subagent: true` |
+| Antigravity | `~/.gemini/config/agents/<name>.md` | `subagent: true`, `mainAgent: false` |
 | Claude Code | `~/.claude/agents/<name>.md` | `disallowedTools` (`Agent`; plus `Write, Edit, NotebookEdit` for `reviewer`/`researcher`); `skills` preloads `build` or `review` |
 | Codex | `${CODEX_HOME:-~/.codex}/agents/<name>.toml` | `name`, `description`, `developer_instructions` only; custom agents cannot set a sandbox |
 | Copilot | `~/.copilot/agents/<name>.agent.md` | `tools: ["read", "search"]` for `researcher`, so it cannot run checks there |
@@ -85,7 +85,7 @@ The `install_*_ours` functions return their skill count on stdout, which callers
 
 | Tool | Skills path |
 |---|---|
-| Antigravity | `~/.gemini/antigravity/skills/` |
+| Antigravity | `~/.gemini/config/skills/` |
 | Claude Code | `~/.claude/skills/` |
 | Codex | `~/.agents/skills/` |
 | Copilot | `~/.copilot/skills/` |
