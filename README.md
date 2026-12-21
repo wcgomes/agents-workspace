@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mascot-dark.svg">
+  <img src=".github/assets/mascot-light.svg" alt="Pixel robot mascot saying: I'll do it myself. Mostly.">
+</picture>
+
 # Agents Workspace
 
 **A lightweight agentic workflow for Claude Code, Codex, OpenCode, and more.**
@@ -7,6 +12,11 @@
 You ask. Your assistant does the work, delegates only what earns it, and checks the result.
 
 [Quick Start](#quick-start) · [How it works](#how-it-works) · [Why this design](#why-this-design) · [Installation](#installation-reference)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/strip-dark.svg">
+  <img src=".github/assets/strip-light.svg" alt="Pixel art: the main robot walks the whole way itself, summoning a researcher (who reads a book) and a builder (who swings a hammer) with a magic spark when it needs them; at the end a reviewer somersaults in and inspects the work, the main robot looks back, the builder runs over and makes a final adjustment with a wrench, the reviewer approves, and everyone celebrates" width="860">
+</picture>
 
 </div>
 
